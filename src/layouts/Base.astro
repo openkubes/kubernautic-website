@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import BrandWordmark from '../components/BrandWordmark.astro';
 const {
-  title = 'Kubernautic | Agentic AI for Kubernetes Operations',
-  description = 'Explore Kubernautic: AI-assisted Kubernetes incident analysis, explainable recommendations, human governance, and an interactive operations demo.',
+  title = 'Kubernautic | Independent Kubernetes Service Platform',
+  description = 'Kubernautic is evolving toward a Kubernetes service platform across providers, distributions and deployment models, with governed AI-native operations.',
   noindex = false
 } = Astro.props;
 const path = Astro.url.pathname;
@@ -19,10 +19,10 @@ const deUrl = new URL(isDe ? path : alternatePath, 'https://kubernautic.com').to
 const canonical = new URL(path, 'https://kubernautic.com').toString();
 const siteUrl = 'https://kubernautic.com/';
 const nav = [
-  {href:localized('/platform/'),label:isDe ? 'Plattform' : 'Platform'}, 
-  {href:localized('/agentic-ai/'),label:'Agentic AI'}, 
-  {href:localized('/architecture/'),label:isDe ? 'Architektur' : 'Architecture'}, 
-  {href:localized('/open-source/'),label:'Open Source'}, 
+  {href:localized('/services/'),label:isDe ? 'Servicemodelle' : 'Services'},
+  {href:localized('/independence/'),label:isDe ? 'Unabhängigkeit' : 'Independence'},
+  {href:localized('/platform/'),label:isDe ? 'Plattform' : 'Platform'},
+  {href:localized('/agentic-ai/'),label:'Agentic AI'},
   {href:localized('/enterprise/'),label:'Enterprise'}
 ];
 const structuredData = {
@@ -34,7 +34,7 @@ const structuredData = {
       name: 'Kubernautic',
       url: siteUrl,
       inLanguage: locale,
-      description: isDe ? 'Agentic AI für Kubernetes Operations mit nachvollziehbaren Empfehlungen und menschlicher Kontrolle.' : 'Agentic AI for Kubernetes operations, with explainable recommendations and human oversight.'
+      description: isDe ? 'Unabhängige Kubernetes-Servicemodelle für Infrastruktur, Distributionen und Lifecycle – mit kontrollierten AI Operations.' : 'Independent Kubernetes service models across infrastructure, distributions and lifecycle, with governed AI operations.'
     },
     {
       '@type': 'WebPage',
@@ -91,13 +91,13 @@ const structuredData = {
       <nav class="desktop-nav" aria-label={isDe ? "Hauptnavigation" : "Primary navigation"}>
         {nav.map(item => <a class:list={['nav-link', {'active':path===item.href}]} href={item.href}>{item.label}</a>)}
       </nav>
-      <div class="nav-actions"><a class="locale-switch" href={alternatePath} lang={isDe ? 'en' : 'de'} hreflang={isDe ? 'en' : 'de'} aria-label={isDe ? 'Switch to English' : 'Zur deutschen Version wechseln'}>{isDe ? 'EN' : 'DE'}</a><a class="nav-demo" href={localized('/console/')}>{isDe ? 'Console-Vorschau' : 'Console Preview'} <span aria-hidden="true">↗</span></a><button class="menu-toggle" aria-label={isDe ? "Navigation öffnen oder schließen" : "Toggle navigation"} aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span><span></span></button></div>
+      <div class="nav-actions"><a class="locale-switch" href={alternatePath} lang={isDe ? 'en' : 'de'} hreflang={isDe ? 'en' : 'de'} aria-label={isDe ? 'Switch to English' : 'Zur deutschen Version wechseln'}>{isDe ? 'EN' : 'DE'}</a><a class="nav-demo" href={localized('/console/')}>{isDe ? 'Demo ansehen' : 'Explore Demo'} <span aria-hidden="true">↗</span></a><button class="menu-toggle" aria-label={isDe ? "Navigation öffnen oder schließen" : "Toggle navigation"} aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span><span></span></button></div>
     </div>
-    <nav id="mobile-nav" class="mobile-nav" aria-label={isDe ? 'Mobile Navigation' : 'Mobile navigation'} hidden>{nav.map(item => <a href={item.href}>{item.label}</a>)}<a href={localized('/console/')}>{isDe ? 'Console-Vorschau' : 'Console Preview'}</a><a href={alternatePath}>{isDe ? 'English' : 'Deutsch'}</a></nav>
+    <nav id="mobile-nav" class="mobile-nav" aria-label={isDe ? 'Mobile Navigation' : 'Mobile navigation'} hidden>{nav.map(item => <a href={item.href}>{item.label}</a>)}<a href={localized('/console/')}>{isDe ? 'Demo ansehen' : 'Explore Demo'}</a><a href={alternatePath}>{isDe ? 'English' : 'Deutsch'}</a></nav>
   </header>
   <main><slot /></main>
   <footer class="footer">
-    <div class="shell footer-grid"><div><a class="brand" href={localized('/')}><img class="brand-mark" src="/kubernautic-mark.svg" alt="" width="34" height="34" decoding="async" /><BrandWordmark /></a><p>{isDe ? 'Intelligenz für Cloud-native Operations.' : 'Intelligence for cloud-native operations.'}<br/>{isDe ? 'Auf offenen Grundlagen aufgebaut.' : 'Built on open foundations.'}</p></div><div class="footer-col"><strong>{isDe ? 'Entdecken' : 'Explore'}</strong><a href={localized('/platform/')}>{isDe ? 'Plattform' : 'Platform'}</a><a href={localized('/agentic-ai/')}>Agentic AI</a><a href={localized('/architecture/')}>{isDe ? 'Architektur' : 'Architecture'}</a></div><div class="footer-col"><strong>{isDe ? 'Kontakt' : 'Connect'}</strong><a href={localized('/console/')}>{isDe ? 'Console-Vorschau' : 'Console Preview'}</a><a href={localized('/enterprise/')}>Enterprise</a><a href={localized('/contact/')}>{isDe ? 'Kontakt' : 'Contact'}</a></div><div class="footer-col"><strong>{isDe ? "Ökosystem" : "Ecosystem"}</strong><a href="https://openkubes.org" target="_blank" rel="noopener noreferrer">OpenKubes ↗</a><a href="https://github.com/openkubes" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={localized('/open-source/')}>Open Source</a></div><div class="footer-col footer-legal-col"><strong>{isDe ? 'Rechtliches' : 'Legal'}</strong><a href={isDe ? '/de/impressum/' : '/imprint/'}>{isDe ? 'Impressum' : 'Imprint'}</a><a href={isDe ? '/de/datenschutz/' : '/privacy/'}>{isDe ? 'Datenschutz' : 'Privacy Notice'}</a></div></div>
+    <div class="shell footer-grid"><div><a class="brand" href={localized('/')}><img class="brand-mark" src="/kubernautic-mark.svg" alt="" width="34" height="34" decoding="async" /><BrandWordmark /></a><p>{isDe ? 'Unabhängiges Kubernetes. AI-native Operations.' : 'Independent Kubernetes. AI-native operations.'}<br/>{isDe ? 'Auf offenen Grundlagen aufgebaut.' : 'Built on open foundations.'}</p></div><div class="footer-col"><strong>{isDe ? 'Entdecken' : 'Explore'}</strong><a href={localized('/services/')}>{isDe ? 'Servicemodelle' : 'Service Models'}</a><a href={localized('/independence/')}>{isDe ? 'Unabhängigkeit' : 'Independence'}</a><a href={localized('/platform/')}>{isDe ? 'Plattform' : 'Platform'}</a><a href={localized('/agentic-ai/')}>Agentic AI</a><a href={localized('/architecture/')}>{isDe ? 'Architektur' : 'Architecture'}</a></div><div class="footer-col"><strong>{isDe ? 'Kontakt' : 'Connect'}</strong><a href={localized('/console/')}>{isDe ? 'Console-Vorschau' : 'Console Preview'}</a><a href={localized('/enterprise/')}>Enterprise</a><a href={localized('/contact/')}>{isDe ? 'Kontakt' : 'Contact'}</a></div><div class="footer-col"><strong>{isDe ? "Ökosystem" : "Ecosystem"}</strong><a href="https://openkubes.org" target="_blank" rel="noopener noreferrer">OpenKubes ↗</a><a href="https://github.com/openkubes" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={localized('/open-source/')}>Open Source</a></div><div class="footer-col footer-legal-col"><strong>{isDe ? 'Rechtliches' : 'Legal'}</strong><a href={isDe ? '/de/impressum/' : '/imprint/'}>{isDe ? 'Impressum' : 'Imprint'}</a><a href={isDe ? '/de/datenschutz/' : '/privacy/'}>{isDe ? 'Datenschutz' : 'Privacy Notice'}</a></div></div>
     <div class="shell footer-bottom"><span>© {new Date().getFullYear()} Kubernautic. {isDe ? 'Ein Konzept im OpenKubes-Ökosystem.' : 'A concept in the OpenKubes ecosystem.'}</span><span>{isDe ? 'Offene Systeme. Menschliche Kontrolle.' : 'Open systems. Human control.'}</span></div>
   </footer>
   <script>
