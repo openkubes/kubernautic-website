@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import CTA from '../../components/CTA.astro';
+const pillars = [
+  ['01','Infrastrukturunabhängigkeit','Wo Kubernetes läuft','Public und Private Cloud, souveräne Umgebungen, Bare Metal, Virtualisierung, On-Premises, Industrial Edge sowie GPU- und AI-Infrastruktur sind Zielkategorien. Jede Infrastruktur benötigt eine gesonderte technische Qualifizierung.'],
+  ['02','Distributionsunabhängigkeit','Welches Kubernetes Sie einsetzen','Keine vorgegebene Kubernetes-Distribution. OKR2, RKE2, Upstream Kubernetes, kubeadm, Kubespray, OpenShift und OKD sind architektonische Integrationskandidaten, keine geprüfte Support-Matrix.'],
+  ['03','Lifecycle- & Management-Unabhängigkeit','Wie Cluster verwaltet werden','Deklarative Verträge können passende Lifecycle-Mechanismen wie Cluster API, BYOH oder KubeVirt-basierte Infrastruktur integrieren – ohne eine universelle Engine zu erzwingen.'],
+  ['04','Unabhängigkeit im Betrieb','Wie bestehende Cluster verbunden werden','BYOK soll künftig auch außerhalb von OpenKubes provisionierte Cluster integrieren. Der Funktionsumfang hängt von qualifizierten APIs, Berechtigungen, Governance und Evidence Contracts ab.']
+];
+---
+<Base title="Infrastruktur- und Kubernetes-Unabhängigkeit | Kubernautic" description="Vier Dimensionen der Unabhängigkeit: Infrastruktur, Kubernetes-Distribution, Lifecycle-Technologie und Operations-Integration.">
+  <section class="shell page-hero evolution-page-hero"><span class="eyebrow">UNABHÄNGIG VON ANFANG AN</span><h1>Unabhängigkeit ist<br/><span class="gradient-text">eine Architekturentscheidung.</span></h1><p>Offene Schnittstellen und austauschbare Komponenten – keine Behauptung, dass jede Provider- und Distributionskombination bereits funktioniert.</p></section>
+  <section class="shell evolution-pillars">{pillars.map(([no,title,lead,desc]) => <article class="evolution-pillar"><div class="evolution-card-meta"><span>{no} / UNABHÄNGIGKEIT</span><span class="evolution-stage">Roadmap-Prinzip</span></div><h2>{title}</h2><h3>{lead}</h3><p>{desc}</p></article>)}</section>
+  <section class="section dark-section"><div class="shell evolution-foundation"><span class="eyebrow">OFFENES TECHNOLOGIEFUNDAMENT</span><h2>Powered by OpenKubes.<br/><em>Not limited to OpenKubes.</em></h2><p>OpenKubes ist ein offenes Kubernetes Meta-Framework für gemeinsame deklarative Verträge, keine einzelne Distribution. Kubernautic soll auch vorhandene Kubernetes-Ökosysteme integrieren.</p><strong>Own the contracts, not the components.</strong><p>Integrationskandidaten sind keine Zusage über geprüfte Kompatibilität, GA-Verfügbarkeit oder kommerziellen Support.</p><div class="button-group"><a class="btn btn-primary" href="/de/services/">Servicemodelle entdecken ↗</a><a class="btn btn-secondary" href="https://openkubes.org/" target="_blank" rel="noopener noreferrer">OpenKubes ↗</a></div></div></section>
+  <CTA />
+</Base>
