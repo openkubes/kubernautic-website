@@ -1654,3 +1654,48 @@ h2 {
     padding: 24px;
   }
 }
+
+
+/* Kubernautic v0.4: enterprise experience and investor-readiness sections */
+.v04-section {padding-top:74px;padding-bottom:76px;}
+.v04-section h2{font-size:clamp(34px,4.2vw,52px);line-height:1.13;letter-spacing:-.035em;margin:19px 0 23px;}
+.v04-section h2 em{font-style:normal;color:#82e6e9;}
+.v04-lead{max-width:880px;color:#b5c7d7;line-height:1.82;font-size:16px;margin:0 0 31px;}
+.v04-grid{display:grid;gap:18px;margin-top:31px;}
+.v04-grid-three{grid-template-columns:repeat(3,minmax(0,1fr));}
+.v04-card{min-width:0;border:1px solid #31546b;background:linear-gradient(145deg,#102b38,#0b1728);border-radius:16px;padding:31px;}
+.v04-card>span,.v04-steps article>span{display:block;color:#78e1e8;font:500 10px 'DM Mono',monospace;letter-spacing:.07em;line-height:1.6;}
+.v04-card h3{font-size:clamp(20px,2vw,25px);line-height:1.2;margin:25px 0 13px;overflow-wrap:anywhere;}
+.v04-card p,.v04-steps p{color:#b4c5d5;font-size:14px;line-height:1.78;margin-bottom:0;}
+.v04-experience{border-top:1px solid #243b4d;border-bottom:1px solid #243b4d;}
+.v04-proof-footer{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-top:27px;}
+.v04-proof-footer p,.v04-small{max-width:700px;color:#88a5b8;font-size:12px;line-height:1.8;}
+.v04-proof-footer .text-link{flex-shrink:0;margin:0;}
+.v04-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-top:33px;}
+.v04-steps article{border-top:2px solid #57cdd7;padding:24px 12px 0 0;min-width:0;}
+.v04-steps strong{display:block;font:600 19px 'Space Grotesk',sans-serif;color:#ecf5ff;margin:20px 0 12px;}
+.v04-partner{padding:48px 45px;margin-bottom:86px;border:1px solid #3e7480;border-radius:20px;background:radial-gradient(ellipse at 85% 20%,rgba(55,181,190,.16),transparent 65%),#0e2031;}
+.v04-home{padding-top:73px;padding-bottom:73px;border-top:1px solid #243c50;border-bottom:1px solid #243c50;}
+.v04-home-actions{display:flex;align-items:center;gap:29px;flex-wrap:wrap;}
+.v04-home-actions .text-link{margin:0;}
+@media(max-width:1000px){.v04-grid-three{grid-template-columns:repeat(2,minmax(0,1fr));}.v04-steps{grid-template-columns:repeat(2,minmax(0,1fr));}.v04-proof-footer{align-items:flex-start;flex-direction:column;}}
+@media(max-width:650px){.v04-section{padding-top:48px;padding-bottom:49px;}.v04-grid-three,.v04-steps{grid-template-columns:1fr;}.v04-card{padding:23px;}.v04-partner{padding:33px 23px;margin-bottom:50px;}.v04-home-actions{align-items:stretch;flex-direction:column;gap:18px;}.v04-proof-footer .text-link{white-space:normal;}}
+
+
+/* Kubernautic v0.5: direct contact */
+.v05-contact-hero { padding-bottom: 60px; }
+.v05-contact-hero h1 { max-width: 1050px; }
+.v05-contact-section { padding-top: 0; padding-bottom: 105px; }
+.v05-contact-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.v05-contact-card { min-width: 0; scroll-margin-top: 110px; display: flex; flex-direction: column; min-height: 330px; padding: 31px; border: 1px solid #33586c; border-radius: 15px; background: linear-gradient(135deg,#102b38,#0b1728); }
+.v05-contact-card h2 { font-size: clamp(24px,2.4vw,31px); letter-spacing: -.03em; line-height: 1.17; margin: 26px 0 12px; }
+.v05-contact-card p { color: #b1c6d6; font-size: 14px; line-height: 1.75; }
+.v05-contact-link { display: inline-flex; gap: 13px; align-items: center; margin-top: auto; padding-top: 25px; color: #7de8eb; font-size: 13px; font-weight: 700; }
+.v05-contact-link:hover,.v05-contact-link:focus-visible { color: #ffffff; }
+.v05-contact-notice { margin-top: 24px; padding: 24px 29px; border: 1px solid #2d5063; border-radius: 12px; background: #0e1e2c; }
+.v05-contact-notice p { margin: 0 0 12px; color: #b5c6d5; line-height: 1.75; }
+.v05-contact-notice small { display: block; color: #849eb0; line-height: 1.8; }
+.v05-contact-notice a { color: #7de8eb; text-decoration: underline; text-underline-offset: 3px; }
+.v05-contact-email strong { color: #eaf5fe; }
+@media (max-width: 950px) { .v05-contact-grid { grid-template-columns: 1fr; } .v05-contact-card { min-height: 0; } }
+@media (max-width: 620px) { .v05-contact-section { padding-bottom: 62px; } .v05-contact-card { padding: 24px; } .v05-contact-notice { padding: 20px; } }
