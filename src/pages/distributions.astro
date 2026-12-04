@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+const groups = [
+ {num:'01',name:'Upstream & lightweight distributions',state:'Integration candidates',description:'Upstream Kubernetes, kubeadm, Kubespray, RKE2 and OKP are candidates for different deployment and operational profiles. A common management view does not imply identical lifecycle capabilities.',items:['Upstream Kubernetes','kubeadm / Kubespray','RKE2','OKP']},
+ {num:'02',name:'Enterprise & community distributions',state:'Integration candidates',description:'OpenShift and OKD are architectural integration candidates. Their APIs, operators, identity models and lifecycle boundaries require separate assessment; no blanket managed-support commitment is implied.',items:['OpenShift','OKD']},
+ {num:'03',name:'Lifecycle & infrastructure mechanisms',state:'Architectural candidates',description:'Cluster API, OpenKubes BYOH and KubeVirt are infrastructure and lifecycle approaches, not interchangeable Kubernetes distributions. Integrations will be designed around declared contracts.',items:['Cluster API','OpenKubes BYOH','KubeVirt-based Kubernetes']}
+];
+---
+<Base title="Kubernetes Distributions & Lifecycle Independence | Kubernautic" description="Distribution-neutral Kubernetes service vision across RKE2, OKP, upstream Kubernetes, OpenShift, OKD and lifecycle technologies. Candidates are not supported SKUs.">
+<section class="shell page-hero evolution-page-hero"><span class="eyebrow">KUBERNETES / DISTRIBUTION INDEPENDENCE</span><h1>Choose your Kubernetes.<br/><span class="gradient-text">Keep your options.</span></h1><p>We bring enterprise Kubernetes engineering experience to an open, distribution-independent service direction. OpenKubes is a technology foundation, not a mandatory prerequisite. Product compatibility is qualified individually.</p></section>
+<section class="shell evolution-maturity"><div><span class="eyebrow">SUPPORT CLARITY</span><h2>Experience across technologies. One service direction.</h2><p>Our engineering background covers different Kubernetes architectures. The Kubernautic product layer is being integrated and qualified distribution by distribution; available features vary by environment.</p></div><strong>Integration scope</strong></section>
+<section class="shell evolution-distribution-list">{groups.map(g=><article class="evolution-distribution-row"><div class="evolution-card-meta"><span>{g.num} / TECHNOLOGY CATEGORY</span><span class="evolution-stage">{g.state}</span></div><h2>{g.name}</h2><p>{g.description}</p><div class="evolution-chip-list">{g.items.map(item=><span>{item}</span>)}</div></article>)}</section>
+<section class="shell evolution-notice"><strong>BYOK: manage the cluster you already have.</strong><p>The long-term aim is to connect existing Kubernetes environments without requiring a rebuild or OpenKubes installation. Actual permissions, observability, lifecycle and governed execution must be qualified per integration.</p><a class="text-link" href="/services/#byok">Explore BYOK ↗</a></section><CTA />
+</Base>
