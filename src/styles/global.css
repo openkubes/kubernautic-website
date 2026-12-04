@@ -1699,3 +1699,24 @@ h2 {
 .v05-contact-email strong { color: #eaf5fe; }
 @media (max-width: 950px) { .v05-contact-grid { grid-template-columns: 1fr; } .v05-contact-card { min-height: 0; } }
 @media (max-width: 620px) { .v05-contact-section { padding-bottom: 62px; } .v05-contact-card { padding: 24px; } .v05-contact-notice { padding: 20px; } }
+
+/* Console early-access inquiry: full-width fourth contact path */
+.v05-early-access {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 30px;
+  align-items: center;
+  margin: 24px 0;
+  padding: 32px;
+  border: 1px solid #356575;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #102b38, #0b182a);
+  scroll-margin-top: 110px;
+}
+.v05-early-access h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.2; margin: 17px 0 12px; }
+.v05-early-access p { color: #b6c8d6; line-height: 1.8; max-width: 760px; margin: 0; }
+.v05-early-access .btn { white-space: nowrap; }
+@media (max-width: 900px) {
+  .v05-early-access { grid-template-columns: 1fr; padding: 24px; }
+  .v05-early-access .btn { width: fit-content; max-width: 100%; white-space: normal; }
+}
