@@ -23,7 +23,7 @@ const review = [
   { question: 'Wo wird die Console betrieben?', answer: 'Für den Produktivbetrieb prüfen wir eine dedizierte Umgebung entsprechend Ihrer Infrastruktur und Betriebsanforderungen. On-Premises und Private Cloud erfordern eine Architekturprüfung.' },
   { question: 'Erhält die KI Cluster-Admin-Zugriff?', answer: 'Nein, es gibt keine pauschalen Rechte. Für jede Integration müssen minimale Berechtigungen festgelegt werden; Schreibzugriffe und Agenten-Tools benötigen eine eigene Risikoanalyse und Freigabe.' },
   { question: 'Verlassen Logs oder Prompts unsere Umgebung?', answer: 'Das hängt vom gewählten Modell und Hosting ab. Datenflüsse, Anbieter, Speicherfristen und Datenstandorte müssen vor der Installation dokumentiert und vereinbart werden.' },
-  { question: 'Ist die öffentliche Demo ein produktives Multi-Tenant-Angebot?', answer: 'Nein. Die geführte Incident-Demo ist synthetisch. Eine registrierte Read-only-Vorschau auf einem gemeinsamen Demo-Cluster ist separat geplant. Ein produktives Multi-Tenant-Angebot wurde nicht zugesagt.' }
+  { question: 'Ist die öffentliche Demo ein produktives Multi-Tenant-Angebot?', answer: 'Nein. Die geführte Incident-Demo nutzt ein synthetisches Szenario und ist nicht mit einem produktiven Kundencluster verbunden. Funktionen und Enterprise-Betriebsmodelle besprechen wir persönlich; ein allgemein verfügbares Multi-Tenant-Produktangebot besteht nicht.' }
 ];
 ---
 <Base title="Enterprise Kubernetes AI Operations & Sicherheit | Kubernautic" description="Dedizierte Kubernautic-Installationen: Identity, Zugriffsgrenzen, KI-Governance, Datenverarbeitung und Security-Architektur.">
@@ -161,7 +161,7 @@ const review = [
         <a class="btn btn-primary" href="/de/contact/">Gespräch beginnen <span aria-hidden="true">↗</span></a>
         <a class="btn btn-secondary" href="/de/console/">Geführte Incident-Demo testen <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="enterprise-disclaimer">Die interaktive Incident-Demo ist synthetisch. Eine registrierte Read-only-Console-Vorschau ist geplant. Diese Website stellt kein zertifiziertes oder allgemein verfügbares Produktionsangebot dar.</p>
+      <p class="enterprise-disclaimer">Die interaktive Incident-Demo ist synthetisch und nicht mit einem produktiven Kundencluster verbunden. Den aktuellen Entwicklungsstand der Console und mögliche Enterprise-Betriebsmodelle besprechen wir gern persönlich. Diese Website stellt kein zertifiziertes oder allgemein verfügbares Produktionsangebot dar.</p>
     </div>
   </section>
 </Base>

@@ -23,7 +23,7 @@ const review = [
   { question: 'Where does the console run?', answer: 'For production, we assess a dedicated environment aligned with your infrastructure and operational needs. On-premises or private-cloud options require a design review.' },
   { question: 'Does AI receive cluster-admin access?', answer: 'No blanket permission is assumed. A proposed deployment must define minimal access for each integration; write operations and agent tools require separate threat modeling and approval.' },
   { question: 'Do logs or prompts leave our environment?', answer: 'That depends on the chosen model and hosting design. Data flows, providers, retention and residency must be documented and agreed before deployment.' },
-  { question: 'Is the public demo a production multi-tenant offering?', answer: 'No. The guided incident experience is synthetic. A registered, read-only shared-cluster preview is planned separately. Production multi-tenancy has not been committed to.' }
+  { question: 'Is the public demo a production multi-tenant offering?', answer: 'No. The guided incident demo uses a synthetic scenario and does not connect to a live customer cluster. Product capabilities and enterprise deployment options can be discussed directly; production multi-tenancy is not a generally available offering.' }
 ];
 ---
 <Base title="Enterprise Kubernetes AI Operations & Security | Kubernautic" description="Explore dedicated Kubernautic deployment options, identity and access boundaries, AI governance, data handling, and security architecture considerations.">
@@ -161,7 +161,7 @@ const review = [
         <a class="btn btn-primary" href="/contact/">Start the Conversation <span aria-hidden="true">↗</span></a>
         <a class="btn btn-secondary" href="/console/">Try the Guided Incident Demo <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="enterprise-disclaimer">The interactive incident demo is synthetic. A registered read-only Console Preview is planned. This site does not represent a certified, generally available production offering.</p>
+      <p class="enterprise-disclaimer">The interactive incident demo is synthetic and does not connect to a live customer cluster. Contact us for a personal discussion about current Console development and enterprise deployment options. This site does not represent a certified, generally available production offering.</p>
     </div>
   </section>
 </Base>
