@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const records = [
+  {
+    no: '01', kind: 'AKZEPTIERTER ARCHITEKTURENTSCHEID', title: 'Contracts statt Komponenten',
+    summary: 'ADR-Platform-001 dokumentiert stabile Capability Contracts mit austauschbaren Implementierungen als Architekturprinzip.',
+    boundary: 'Ein akzeptierter Architekturentscheid belegt nicht, dass jede Provider- und Distributionskombination funktioniert.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/decisions/ADR-Platform-001-contracts-not-components.md', link: 'ADR-001 lesen'
+  },
+  {
+    no: '02', kind: 'ÖFFENTLICHES CAPABILITY-INVENTAR', title: 'Unterschiedliche Reifegrade',
+    summary: 'Das OpenKubes Contracts Inventory unterscheidet vorhandene Referenzimplementierungen, Scaffolds, geplante Komponenten und Vertragsdefinitionen.',
+    boundary: 'Das Inventar ist kein Nachweis einer allgemein verfügbaren, vollständigen Kubernautic-Plattform.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/contracts-inventory.md', link: 'Inventar ansehen'
+  },
+  {
+    no: '03', kind: 'AKZEPTIERTER ADR / STATISCHE VALIDIERUNG', title: 'CAPI-Infrastrukturprofile',
+    summary: 'ADR-Platform-023 dokumentiert CAPK/KubeVirt und CAPO/OpenStack als Implementierungsprofile, einschließlich statisch validierter Provider-Auswahl.',
+    boundary: 'Statische Validierung ist keine Produktionszertifizierung mehrerer Provider.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/decisions/ADR-Platform-023-capi-infrastructure-providers-as-implementation-profiles.md', link: 'ADR-023 lesen'
+  },
+  {
+    no: '04', kind: 'ÖFFENTLICHES IMPLEMENTIERUNGS-REPO', title: 'Cluster-Lifecycle-Engineering',
+    summary: 'Das Repository ok-cluster veröffentlicht Implementierungscode und Dokumentation zum Cluster-Lifecycle im OpenKubes-Ökosystem.',
+    boundary: 'Quellcode belegt weder einen Kubernautic-SLA noch allgemeine Multi-Provider-Verfügbarkeit.',
+    url: 'https://github.com/openkubes/ok-cluster', link: 'ok-cluster ansehen'
+  },
+  {
+    no: '05', kind: 'VORGESCHLAGENER SICHERHEITS-CONTRACT', title: 'No-Replacement-Schutz',
+    summary: 'ADR-Platform-047 beschreibt vorgeschlagene Autorisierungsgrenzen für No-Replacement- und In-Place-Upgrades auf eingeschränkten BYOH-Hosts.',
+    boundary: 'Status: Proposed. Ein vollständiger Ausführungspfad wird nicht als implementiert behauptet.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/decisions/ADR-Platform-047-no-replacement-and-inplace-upgrade-exceptions.md', link: 'ADR-047 lesen'
+  },
+  {
+    no: '06', kind: 'ÖFFENTLICHER CONSOLE-QUELLCODE', title: 'Evidence-basierte Console-Arbeit',
+    summary: 'Das Repository ok-console macht Console-Engineering einsehbar. Diese Website bietet separat eine synthetische, geführte Incident-Demo.',
+    boundary: 'Weder Repository noch synthetische Demo bedeuten eine öffentliche Live-Cluster-Vorschau oder einen GA-Service.',
+    url: 'https://github.com/openkubes/ok-console', link: 'ok-console ansehen'
+  }
+];
+---
+<Base title="Technische Nachweise & OpenKubes Architektur | Kubernautic" description="Öffentliche technische Nachweise für Kubernautic: OpenKubes-Contracts, CAPI-Infrastrukturprofile, Cluster-Lifecycle und Console-Engineering.">
+  <section class="shell page-hero evolution-page-hero">
+    <span class="eyebrow">TECHNOLOGY &amp; PRODUCT EVIDENCE / v0.8</span>
+    <h1>Architektur belegen.<br/><span class="gradient-text">Fortschritt nachvollziehbar machen.</span></h1>
+    <p>Enterprise-Erfahrung trifft auf öffentlich dokumentierte OpenKubes-Architektur und Implementierungsarbeit. Wir zeigen Originalquellen – und unterscheiden zwischen akzeptierten Entscheidungen, statischer Validierung, öffentlichem Code und zukünftiger Produktqualifizierung.</p>
+    <div class="button-group">
+      <a class="btn btn-primary" href="/de/contact/#enterprise">Technische Zusammenarbeit besprechen ↗</a>
+      <a class="btn btn-secondary" href="/de/experience/">Enterprise-Erfahrung ↗</a>
+    </div>
+  </section>
+
+  <section class="shell proof-section" aria-labelledby="technical-evidence">
+    <span class="eyebrow">ÖFFENTLICHE QUELLEN / ENGINEERING-NACHWEISE</span>
+    <h2 id="technical-evidence">Überprüfbare Artefakte.<br/><em>Klare Gültigkeitsgrenzen.</em></h2>
+    <p class="proof-lead">Jeder Link verweist auf eine öffentliche OpenKubes-Quelle und belegt einen definierten Umfang. Daraus folgt weder universelle Kompatibilität noch ein produktiver Kubernautic-Einsatz oder ein allgemein verfügbares Serviceangebot.</p>
+    <div class="proof-grid">
+      {records.map(record => (
+        <article class="proof-card">
+          <span>{record.no} / {record.kind}</span>
+          <h3>{record.title}</h3>
+          <p>{record.summary}</p>
+          <small>{record.boundary}</small>
+          <a class="text-link" href={record.url} target="_blank" rel="noopener noreferrer">{record.link} ↗</a>
+        </article>
+      ))}
+    </div>
+    <div class="proof-strip">
+      <strong>Engineering-Assets sind nicht automatisch kommerzielle Services.</strong>
+      <p>Öffentliche ADRs, Contracts, Implementierungs-Repositories und eine synthetische Incident-Demo sind bereits sichtbar. Providerintegrationen, Produktivbetrieb, Plattformzugang und kommerzielle Zusagen werden separat qualifiziert. Kubernautic ist eine Produkt- und Serviceinitiative im Umfeld von Clouds Sky und Kubernauts, keine eigenständige Gesellschaft.</p>
+    </div>
+  </section>
+
+  <section class="shell proof-section" aria-labelledby="evidence-next">
+    <span class="eyebrow">NÄCHSTER SCHRITT / SERVICEQUALIFIZIERUNG</span>
+    <h2 id="evidence-next">Von offenem Engineering<br/><span class="gradient-text">zu qualifizierten Services.</span></h2>
+    <p class="proof-lead">Provider-Profile, messbare Abnahmekriterien, Betriebsverantwortlichkeiten und kundenspezifische Validierung bilden den Übergang zu wiederholbaren KaaS-, BYOI- und BYOK-Leistungen.</p>
+    <div class="proof-links">
+      <a class="btn btn-primary" href="/de/services/">Servicemodelle entdecken ↗</a>
+      <a class="btn btn-secondary" href="/de/investors/">Für Investoren &amp; Partner ↗</a>
+      <a class="btn btn-secondary" href="/de/console/">Synthetische Incident-Demo ↗</a>
+    </div>
+  </section>
+</Base>

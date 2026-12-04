@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+
+const examples = [
+  {
+    no: '01', sector: 'AUTOMOTIVE & INDUSTRIAL IT',
+    title: 'Industrial platforms & systems integration',
+    description: 'Practical Kubernetes engineering in industrial and enterprise integration landscapes. Relevant work spans messaging interfaces, identity boundaries, network paths, observability and operational handovers.',
+    capabilities: 'Kubernetes Operations · Enterprise Integration · Observability'
+  },
+  {
+    no: '02', sector: 'FINANCIAL SERVICES',
+    title: 'Engineering for demanding environments',
+    description: 'Enterprise project experience in the financial sector informs our focus on permissions, security boundaries, governed changes and operational traceability. These are engineering disciplines, not product certification claims.',
+    capabilities: 'Access Boundaries · Change Control · Operational Governance'
+  },
+  {
+    no: '03', sector: 'HYBRID & CUSTOMER-OWNED INFRASTRUCTURE',
+    title: 'Cluster lifecycle across environments',
+    description: 'Hands-on work with on-premises and virtualized Kubernetes environments informs deployment planning, upgrades, incident analysis and infrastructure-specific lifecycle constraints.',
+    capabilities: 'On-premises · Virtualization · Lifecycle Management'
+  }
+];
+---
+<Base title="Enterprise Kubernetes Experience | Kubernautic" description="Enterprise engineering experience behind Kubernautic: industrial systems integration, financial services, SRE and customer-owned infrastructure.">
+  <section class="shell page-hero evolution-page-hero">
+    <span class="eyebrow">ENTERPRISE EXPERIENCE / v0.7</span>
+    <h1>Experience from delivery.<br/><span class="gradient-text">The foundation for what comes next.</span></h1>
+    <p>Kubernautic is a product and service initiative drawing on the enterprise project experience of the teams behind Clouds Sky and Kubernauts. That work informs a provider-independent Kubernetes service platform, without implying that previous enterprise clients already use Kubernautic.</p>
+    <div class="button-group">
+      <a class="btn btn-primary" href="/contact/#enterprise">Discuss your environment ↗</a>
+      <a class="btn btn-secondary" href="/evidence/">Explore technology evidence ↗</a>
+    </div>
+  </section>
+
+  <section class="shell proof-section" aria-labelledby="experience-areas">
+    <span class="eyebrow">WHERE THE ENGINEERING EXPERIENCE COMES FROM</span>
+    <h2 id="experience-areas">Real enterprise challenges.<br/><em>Transferable engineering expertise.</em></h2>
+    <p class="proof-lead">These anonymized experience areas describe engineering disciplines drawn from previous projects. They are not approved customer case studies, verified outcome statistics or evidence of Kubernautic product adoption.</p>
+    <div class="proof-grid">
+      {examples.map(item => (
+        <article class="proof-card">
+          <span>{item.no} / {item.sector}</span>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+          <small>{item.capabilities}</small>
+        </article>
+      ))}
+    </div>
+    <div class="proof-strip">
+      <strong>Enterprise experience becomes product direction.</strong>
+      <p>Cluster lifecycle, observability, operational governance and integration boundaries shape how we design KaaS, BYOI and BYOK. A repeatable Kubernautic offering is a separate qualification milestone, not an automatic consequence of those earlier projects.</p>
+    </div>
+  </section>
+
+  <section class="shell proof-section" aria-labelledby="experience-evidence">
+    <span class="eyebrow">FROM EXPERIENCE TO OPEN TECHNICAL EVIDENCE</span>
+    <h2 id="experience-evidence">The engineering foundation.<br/><em>Available to inspect.</em></h2>
+    <p class="proof-lead">OpenKubes publishes architecture decisions, capability contracts and implementation repositories. Those artifacts make specific engineering work visible; they are not substitutes for service qualifications, production SLAs or signed commercial customer references.</p>
+    <div class="proof-links">
+      <a class="btn btn-primary" href="/evidence/">View source-backed evidence ↗</a>
+      <a class="btn btn-secondary" href="/investors/">Investors &amp; partners ↗</a>
+    </div>
+  </section>
+</Base>
