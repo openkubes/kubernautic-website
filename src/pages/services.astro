@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+const services = [
+ {id:'kaas',no:'01',name:'Kubernetes as a Service',short:'KaaS',status:'Under Development',headline:'New clusters. Your choice of infrastructure.',desc:'A provider-neutral Kubernetes service model for future qualified infrastructure providers, with declared lifecycle and operational responsibilities. Scaleway is our intended first provider — integration qualification and service availability are still in development.',detail:'Provider qualification · provisioning · upgrades · operations · evidence',fit:'Teams planning new Kubernetes environments'},
+ {id:'byoi',no:'02',name:'Bring Your Own Infrastructure',short:'BYOI',status:'Under Development',headline:'Your infrastructure. An open Kubernetes lifecycle.',desc:'Run Kubernetes on customer-owned physical or virtual resources. OpenKubes BYOH provides an engineering foundation; supported infrastructure profiles, onboarding and lifecycle guarantees require qualification.',detail:'Bare metal · virtual machines · BYOH · lifecycle contracts',fit:'Organizations seeking sovereign or on-premises deployments'},
+ {id:'byok',no:'03',name:'Bring Your Own Kubernetes',short:'BYOK',status:'Under Development',headline:'Existing clusters should not require rebuilding.',desc:'The product direction is to connect existing Kubernetes clusters, regardless of how they were originally provisioned. Observation, governance, lifecycle capabilities and distribution support depend on individually validated integrations.',detail:'Cluster registration · visibility · scoped access · integration contracts',fit:'SRE teams operating existing Kubernetes fleets'}
+];
+---
+<Base title="KaaS, BYOI & BYOK | Kubernetes Service Models | Kubernautic" description="Explore Kubernautic service models: Kubernetes as a Service, Bring Your Own Infrastructure and Bring Your Own Kubernetes. All are in development, not GA offerings.">
+<section class="shell page-hero evolution-page-hero"><span class="eyebrow">SERVICE MODELS / PRODUCT DIRECTION</span><h1>Your Kubernetes.<br/><span class="gradient-text">Your operating model.</span></h1><p>Three ways to build toward independent Kubernetes operations — without forcing a single distribution, infrastructure provider or lifecycle engine.</p><div class="button-group"><a class="btn btn-primary" href="/independence/">Explore independence ↗</a><a class="btn btn-secondary" href="/contact/">Discuss your environment ↗</a></div></section>
+<section class="shell evolution-status-intro"><strong>Product maturity notice</strong><p>KaaS, BYOI and BYOK are currently <b>under development</b>. These pages describe service direction, not generally available offerings, certified integrations or guaranteed SLAs.</p></section>
+<section class="shell evolution-service-grid">
+{services.map(service => <article id={service.id} class="evolution-service-card"><div class="evolution-card-top"><span>{service.no} / {service.short}</span><span class="evolution-status">{service.status}</span></div><h2>{service.name}</h2><h3>{service.headline}</h3><p>{service.desc}</p><div class="evolution-service-facts"><span>{service.detail}</span><small>{service.fit}</small></div></article>)}
+</section>
+<section class="shell section evolution-bridges"><span class="eyebrow">ONE HORIZONTAL CAPABILITY</span><h2>AI-native operations<br/><em>across every model.</em></h2><p>Context engineering, observability, agent-based investigation, approvals and evidence are intended to span KaaS, BYOI and BYOK. Read-only demonstrations are not production AI agents.</p><a class="text-link" href="/agentic-ai/">Explore Agentic AI ↗</a></section>
+<CTA/>
+</Base>
