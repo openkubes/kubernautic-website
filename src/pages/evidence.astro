@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+
+const records = [
+  {
+    no: '01', kind: 'ACCEPTED ARCHITECTURE DECISION', title: 'Contracts, not components',
+    summary: 'ADR-Platform-001 defines stable capability contracts with replaceable implementations as a documented architecture principle.',
+    boundary: 'An accepted decision is not evidence that every provider and distribution combination already works.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/decisions/ADR-Platform-001-contracts-not-components.md', link: 'Read ADR-001'
+  },
+  {
+    no: '02', kind: 'PUBLIC CAPABILITY INVENTORY', title: 'Maturity varies by capability',
+    summary: 'The OpenKubes contracts inventory distinguishes existing reference implementations, scaffolds, planned components and contract definitions.',
+    boundary: 'The inventory does not imply a generally available end-to-end Kubernautic platform.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/contracts-inventory.md', link: 'Review the inventory'
+  },
+  {
+    no: '03', kind: 'ACCEPTED ADR / STATIC VALIDATION', title: 'CAPI infrastructure profiles',
+    summary: 'ADR-Platform-023 documents CAPK/KubeVirt and CAPO/OpenStack implementation profiles, including statically validated provider-selection work.',
+    boundary: 'Static validation is not production certification across providers.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/decisions/ADR-Platform-023-capi-infrastructure-providers-as-implementation-profiles.md', link: 'Read ADR-023'
+  },
+  {
+    no: '04', kind: 'PUBLIC IMPLEMENTATION REPOSITORY', title: 'Cluster lifecycle engineering',
+    summary: 'The ok-cluster repository publishes cluster lifecycle implementation code and documentation within the OpenKubes ecosystem.',
+    boundary: 'Source code does not establish a Kubernautic-managed SLA or general multi-provider availability.',
+    url: 'https://github.com/openkubes/ok-cluster', link: 'Explore ok-cluster'
+  },
+  {
+    no: '05', kind: 'PROPOSED SECURITY CONTRACT', title: 'No-replacement lifecycle safeguards',
+    summary: 'ADR-Platform-047 specifies proposed authorization boundaries for no-replacement and in-place-upgrade scenarios on constrained BYOH hosts.',
+    boundary: 'The ADR is Proposed. It does not claim that the complete execution path is implemented.',
+    url: 'https://github.com/openkubes/openkubes/blob/main/architecture/decisions/ADR-Platform-047-no-replacement-and-inplace-upgrade-exceptions.md', link: 'Read proposed ADR-047'
+  },
+  {
+    no: '06', kind: 'PUBLIC CONSOLE ENGINEERING SOURCE', title: 'Evidence-backed Console work',
+    summary: 'The ok-console repository exposes Console engineering source. This website separately hosts a synthetic, guided incident demo.',
+    boundary: 'Neither the repository nor the synthetic demo is a public live-cluster preview or a GA managed service.',
+    url: 'https://github.com/openkubes/ok-console', link: 'Explore ok-console'
+  }
+];
+---
+<Base title="Technology Evidence & OpenKubes Architecture | Kubernautic" description="Public, source-backed Kubernautic engineering evidence: OpenKubes contracts, CAPI infrastructure profiles, cluster lifecycle and Console source.">
+  <section class="shell page-hero evolution-page-hero">
+    <span class="eyebrow">TECHNOLOGY &amp; PRODUCT EVIDENCE / v0.8</span>
+    <h1>Show the architecture.<br/><span class="gradient-text">Make progress verifiable.</span></h1>
+    <p>Enterprise experience meets openly documented OpenKubes architecture and implementation work. We show original sources – clearly distinguishing accepted decisions, static validation, public code and future product qualification.</p>
+    <div class="button-group">
+      <a class="btn btn-primary" href="/contact/#enterprise">Discuss technical collaboration ↗</a>
+      <a class="btn btn-secondary" href="/experience/">Enterprise experience ↗</a>
+    </div>
+  </section>
+
+  <section class="shell proof-section" aria-labelledby="technical-evidence">
+    <span class="eyebrow">PUBLIC SOURCES / ENGINEERING EVIDENCE</span>
+    <h2 id="technical-evidence">Verifiable artifacts.<br/><em>Clear evidence boundaries.</em></h2>
+    <p class="proof-lead">Each link points to a public OpenKubes source and supports a defined scope. None is a blanket promise of compatibility, a Kubernautic production deployment, or a generally available service.</p>
+    <div class="proof-grid">
+      {records.map(record => (
+        <article class="proof-card">
+          <span>{record.no} / {record.kind}</span>
+          <h3>{record.title}</h3>
+          <p>{record.summary}</p>
+          <small>{record.boundary}</small>
+          <a class="text-link" href={record.url} target="_blank" rel="noopener noreferrer">{record.link} ↗</a>
+        </article>
+      ))}
+    </div>
+    <div class="proof-strip">
+      <strong>Engineering assets are not automatically commercial services.</strong>
+      <p>Public ADRs, contracts, implementation repositories and a synthetic incident demo are visible today. Provider integrations, production operations, platform access and commercial commitments need their own qualification. Kubernautic is a product and service initiative in the Clouds Sky and Kubernauts ecosystem, not a separate company.</p>
+    </div>
+  </section>
+
+  <section class="shell proof-section" aria-labelledby="evidence-next">
+    <span class="eyebrow">NEXT STEP / SERVICE QUALIFICATION</span>
+    <h2 id="evidence-next">From open engineering<br/><em>to qualified services.</em></h2>
+    <p class="proof-lead">Provider profiles, measurable acceptance criteria, operational responsibilities and customer-specific validation are the bridge toward repeatable KaaS, BYOI and BYOK services.</p>
+    <div class="proof-links">
+      <a class="btn btn-primary" href="/services/">Explore service models ↗</a>
+      <a class="btn btn-secondary" href="/investors/">For investors &amp; partners ↗</a>
+      <a class="btn btn-secondary" href="/console/">Synthetic incident demo ↗</a>
+    </div>
+  </section>
+</Base>
