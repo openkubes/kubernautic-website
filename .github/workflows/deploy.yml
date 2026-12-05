@@ -20,6 +20,9 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+        env:
+          PUBLIC_EARLY_ACCESS_API_URL: ${{ vars.PUBLIC_EARLY_ACCESS_API_URL }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

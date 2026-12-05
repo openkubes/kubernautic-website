@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kubernautic-early-access-local",
+  "main": "early-access/src/worker.mjs",
+  "compatibility_date": "2026-07-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "APP_ENV": "local",
+    "ALLOWED_ORIGIN": "http://localhost:4321",
+    "TURNSTILE_HOSTNAME": "localhost",
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
+    "NOTIFY_PROVIDER": "disabled"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "kubernautic-early-access-local",
+    "database_id": "00000000-0000-0000-0000-000000000001",
+    "migrations_dir": "early-access/migrations"
+  }],
+  "ratelimits": [{
+    "name": "REGISTRATION_LIMIT",
+    "namespace_id": "51801",
+    "simple": { "limit": 5, "period": 60 }
+  }]
+}

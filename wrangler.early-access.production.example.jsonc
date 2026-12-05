@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kubernautic-early-access",
+  "account_id": "REPLACE_WITH_APPROVED_CLOUDFLARE_ACCOUNT_ID",
+  "main": "early-access/src/worker.mjs",
+  "compatibility_date": "2026-07-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "early-access-api.kubernautic.com", "custom_domain": true }],
+  "observability": { "enabled": false },
+  "secrets": { "required": ["TURNSTILE_SECRET_KEY"] },
+  "vars": {
+    "APP_ENV": "production",
+    "ALLOWED_ORIGIN": "https://kubernautic.com",
+    "TURNSTILE_HOSTNAME": "kubernautic.com",
+    "NOTIFY_PROVIDER": "disabled",
+    "NOTIFY_TO": "operator@example.invalid"
+  },
+  "send_email": [{
+    "name": "NOTIFY_OPS",
+    "destination_address": "operator@example.invalid"
+  }],
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "kubernautic-early-access",
+    "database_id": "REPLACE_WITH_APPROVED_D1_UUID",
+    "migrations_dir": "early-access/migrations"
+  }],
+  "ratelimits": [{
+    "name": "REGISTRATION_LIMIT",
+    "namespace_id": "51802",
+    "simple": { "limit": 5, "period": 60 }
+  }]
+}
