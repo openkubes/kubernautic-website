@@ -139,7 +139,7 @@ export function createWorker(outbound = fetch) {
 
     async scheduled(_event, env) {
       try {
-        await notifyPending(env, { outbound });
+        await notifyPending(env);
       } catch {
         console.error('early_access_notification_queue_unavailable');
       }

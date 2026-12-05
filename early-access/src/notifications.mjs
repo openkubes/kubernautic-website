@@ -1,28 +1,11 @@
 const leaseSeconds = 120;
 
-async function sendWithResend(env, requestId, outbound) {
-  const response = await outbound('https://api.resend.com/emails', {
-    method: 'POST',
-    redirect: 'manual',
-    signal: AbortSignal.timeout(8000),
-    headers: {
-      'Authorization': `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-      'Idempotency-Key': `early-access/${requestId}`,
-    },
-    body: JSON.stringify({
-      from: env.NOTIFY_FROM,
-      to: [env.NOTIFY_TO],
-      subject: 'New Kubernautic Early Access request',
-      text: `Request ${requestId} is ready for review in the Early Access operator queue.`,
-    }),
-  });
-  if (!response.ok) throw new Error('Notification delivery failed');
-}
-
-export async function notifyPending(env, { outbound = fetch, now = Date.now } = {}) {
+export async function notifyPending(env, { now = Date.now } = {}) {
   // The disabled mode leaves durable queue entries visible to operators.
-  if (env.NOTIFY_PROVIDER !== 'resend' || !env.RESEND_API_KEY || !env.NOTIFY_FROM || !env.NOTIFY_TO) return;
+  if (env.NOTIFY_PROVIDER !== 'cloudflare') return;
+  if (typeof env.NOTIFY_OPS?.send !== 'function' || !env.NOTIFY_TO) {
+    throw new Error('Notification binding is not configured');
+  }
 
   for (let count = 0; count < 5; count++) {
     const seconds = Math.floor(now() / 1000);
@@ -41,7 +24,12 @@ export async function notifyPending(env, { outbound = fetch, now = Date.now } = 
     if (!item) return;
 
     try {
-      await sendWithResend(env, item.id, outbound);
+      await env.NOTIFY_OPS.send({
+        from: 'early-access@notify.kubernautic.com',
+        to: env.NOTIFY_TO,
+        subject: 'New Kubernautic Early Access request',
+        text: item.id,
+      });
     } catch {
       const delay = Math.min(3600, 60 * 2 ** Math.min(item.notification_attempts - 1, 6));
       await env.DB.prepare(`

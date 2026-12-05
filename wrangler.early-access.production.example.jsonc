@@ -13,8 +13,13 @@
     "APP_ENV": "production",
     "ALLOWED_ORIGIN": "https://kubernautic.com",
     "TURNSTILE_HOSTNAME": "kubernautic.com",
-    "NOTIFY_PROVIDER": "disabled"
+    "NOTIFY_PROVIDER": "disabled",
+    "NOTIFY_TO": "operator@example.invalid"
   },
+  "send_email": [{
+    "name": "NOTIFY_OPS",
+    "destination_address": "operator@example.invalid"
+  }],
   "d1_databases": [{
     "binding": "DB",
     "database_name": "kubernautic-early-access",

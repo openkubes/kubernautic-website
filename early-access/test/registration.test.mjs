@@ -160,33 +160,52 @@ test('native local rate-limit binding stops the sixth submission from a single c
   assert.equal(verifications, 5);
 });
 
-test('notification failure preserves the D1 request and retries without applicant data in mail', async () => {
+test('native notification retries through D1 and sends only the request ID to the configured mailbox', async () => {
   const email = 'notification-test@enterprise.example';
   assert.equal((await submit({ data: { ...sample, email } })).status, 202);
   const original = await rowFor(email);
   await DB.prepare('UPDATE early_access_requests SET notification_next_at = 3600 WHERE email <> ?').bind(email).run();
-  const env = environment({ NOTIFY_PROVIDER: 'resend', RESEND_API_KEY: 'notification-test-fixture', NOTIFY_FROM: 'from@example.test', NOTIFY_TO: 'operator@example.test' });
   let attempts = 0;
-  const outbound = async (url, init) => {
-    attempts++;
-    assert.equal(url, 'https://api.resend.com/emails');
-    assert.equal(init.redirect, 'manual');
-    assert.equal(init.headers['Idempotency-Key'], `early-access/${original.id}`);
-    assert.equal(init.body.includes(email), false);
-    assert.ok(init.body.includes(original.id));
-    return new Response(null, { status: attempts === 1 ? 500 : 202 });
-  };
+  const messages = [];
+  const env = environment({
+    NOTIFY_PROVIDER: 'cloudflare',
+    NOTIFY_TO: 'operator@example.test',
+    NOTIFY_OPS: {
+      async send(message) {
+        attempts++;
+        messages.push(message);
+        if (attempts === 1) throw new Error('Temporary sending failure');
+        return { messageId: 'native-test-message' };
+      },
+    },
+  });
   let clock = 60000;
-  await notifyPending(env, { outbound, now: () => clock });
+  const now = () => clock;
+  await notifyPending({ ...env, NOTIFY_PROVIDER: 'disabled' }, { now });
+  await assert.rejects(notifyPending({ ...env, NOTIFY_OPS: undefined }, { now }), /binding is not configured/);
+  assert.equal((await rowFor(email)).notification_attempts, 0);
+  assert.equal(attempts, 0);
+  await notifyPending(env, { now });
   const queued = await rowFor(email);
   assert.equal(queued.status, 'pending');
   assert.equal(queued.notification_sent_at, null);
   assert.equal(queued.notification_attempts, 1);
   assert.equal(queued.notification_next_at, 120);
-  await notifyPending(env, { outbound, now: () => clock });
+  await notifyPending(env, { now });
   assert.equal(attempts, 1);
   clock = 120000;
-  await Promise.all([notifyPending(env, { outbound, now: () => clock }), notifyPending(env, { outbound, now: () => clock })]);
+  await Promise.all([notifyPending(env, { now }), notifyPending(env, { now })]);
   assert.equal(attempts, 2);
   assert.ok((await rowFor(email)).notification_sent_at);
+  const expectedMessage = {
+    from: 'early-access@notify.kubernautic.com',
+    to: 'operator@example.test',
+    subject: 'New Kubernautic Early Access request',
+    text: original.id,
+  };
+  assert.deepEqual(messages, [expectedMessage, expectedMessage]);
+  clock = 240000;
+  assert.equal((await submit({ data: { ...sample, email } })).status, 202);
+  await notifyPending(env, { now });
+  assert.equal(attempts, 2);
 });
