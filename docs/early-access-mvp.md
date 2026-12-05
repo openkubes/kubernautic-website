@@ -85,7 +85,17 @@ For a decision, select the exact row by its UUID, then `UPDATE early_access_requ
 
 Only the email, selected audience, optional organization, workflow state, time, optional consent evidence and delivery bookkeeping are stored. The intake database stores no IP, user agent, Turnstile token, Access cookie, JWT or OTP. Marketing consent starts unchecked and intake succeeds without it. A marked checkbox records the displayed notice version and time. Newsletter enrollment needs a separately approved confirmation process. For verified deletion requests, remove the row by UUID, check associated copies, and let restricted backups expire under the approved policy. For verified marketing withdrawal while intake remains valid, set `marketing_consent = 0`, `marketing_consented_at = NULL` and `marketing_consent_version = NULL` together for the exact UUID.
 
-Before enabling intake publicly, have the Privacy Owner approve the EN/DE notices, lawful bases, processor and international-transfer terms, and retention. The proposed routine is to review deletion deadlines daily, delete rejected rows by 30 days from submission (or on a later rejection), delete pending or reviewed rows by 90 days from submission, and delete approved rows at handoff or by 90 days from submission, whichever comes first. The operator reads back every deletion. Confirm who covers the queue and deletion schedule, how legal holds are handled, and how backup expiry and any approved copies are handled. D1 has no automated retention job in this MVP.
+### Retention and deletion for approval
+
+**Proposed queue and deletion owner:** Arash Kaffamanesh, pending final confirmation. The owner checks D1 daily, reviews submissions manually, reconciles overdue notifications, and names backup coverage. Privacy approves the notice text, processor and transfer terms, and handling of legal holds and verified rights requests before opening intake.
+
+| State | Deadline and action |
+| --- | --- |
+| `rejected` | Delete by day 30 from the original submission. If rejection happens after day 30, delete during closure. |
+| `pending` or `reviewed` | Delete unresolved requests by day 90 from submission. Review or duplicate submission does not restart the clock. |
+| `approved` | Record the access handoff in the authorised operational channel and delete the intake row at handoff or by day 90, whichever is earlier. Close any unfulfilled handoff by day 90. Access approval and ongoing access remain a separate manual process. |
+
+Check upcoming deadlines during daily review, using the original UTC `requested_at`. Before deletion, check the exact UUID, current state, applicable holds and any in-flight notification. Delete only the authorised row and read back that the UUID is absent. Record the date, operator and minimal closure evidence, with no applicant details or consent copy in the sign-off record. Follow the same procedure for the associated consent record, controlled copies and inbox notification under the approved retention policy. For a verified withdrawal, clear the consent fields as described above while the request can still be retained. Refer any legal hold to Privacy for an expiry or release decision. D1 has no automatic deletion job. Confirm the plan’s restricted Time Travel window and backup expiry. If a restore brings back deleted requests, reapply the recorded deletions before normal processing resumes. The EU restriction applies to D1, while Workers, Turnstile and Email Service remain covered by their respective processing terms. [D1 data location](https://developers.cloudflare.com/d1/configuration/data-location/) · [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
 
 ## Production setup after separate approval
 
@@ -135,18 +145,35 @@ Before enabling intake publicly, have the Privacy Owner approve the EN/DE notice
    npm exec -- wrangler secret list --config "$prod_config"
    npm exec -- wrangler deployments status --config "$prod_config"
    intake_url=https://early-access-api.kubernautic.com/v1/early-access
-   curl -isS -X OPTIONS "$intake_url" -H 'Origin: https://kubernautic.com' \
+   smoke_user_agent=Kubernautic-Intake-Smoke/1.0
+   curl -isS --user-agent "$smoke_user_agent" -X OPTIONS "$intake_url" -H 'Origin: https://kubernautic.com' \
      -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: Content-Type'
-   curl -isS -X OPTIONS "$intake_url" -H 'Origin: https://example.test' \
+   curl -isS --user-agent "$smoke_user_agent" -X OPTIONS "$intake_url" -H 'Origin: https://example.test' \
      -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: Content-Type'
+   curl -isS --user-agent "$smoke_user_agent" -X OPTIONS "$intake_url" -H 'Origin: https://kubernautic.com' \
+     -H 'Access-Control-Request-Method: DELETE' -H 'Access-Control-Request-Headers: Content-Type'
+   curl -isS --user-agent "$smoke_user_agent" "$intake_url" -H 'Origin: https://kubernautic.com' \
+     -H 'Content-Type: application/json' \
+     --data '{"email":"invalid-turnstile-smoke@example.invalid","audience":"developer","locale":"en","marketingConsent":false,"turnstileToken":"invalid-early-access-challenge"}'
    ```
 
-   Expect `204` with the exact canonical origin in `Access-Control-Allow-Origin`, then `403` with no allow-origin header for the foreign origin. Verify `Cache-Control: no-store` on intake responses and no `2xx` for a POST with an invalid Turnstile token. Use synthetic data for smoke tests.
+   Expect `204` with the exact canonical origin in `Access-Control-Allow-Origin`, `403 origin_not_allowed` with no allow-origin header for the foreign origin, and `403 preflight_not_allowed` for `DELETE`. Verify `Cache-Control: no-store` and `400 verification_failed` for the invalid Turnstile token, and confirm the D1 request count stays unchanged. Cloudflare Browser Integrity Check may return error `1010` before the Worker sees a request from a default library User-Agent.
 
 5. After live email approval, use a single synthetic row in the new D1 database to test the scheduled path with the form off. Check for one internal email at the confirmed mailbox, the matching request ID and a populated `notification_sent_at`. Remove the test row after recording sanitized evidence. Cron setup can take up to 15 minutes to propagate before the first scheduled run. [Cron propagation](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
-6. After separate website approval, set GitHub Actions **repository variables** `PUBLIC_EARLY_ACCESS_API_URL` and `PUBLIC_TURNSTILE_SITE_KEY` and publish the approved bilingual notices and forms through the existing Pages workflow. Submit first and duplicate requests with an operator-controlled test address and unchecked marketing consent. Require matching `202` receipts, one pending D1 row with no consent metadata and one internal email. Roll back on failure. [GitHub Actions variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)
+6. The backend smoke test passed on 5 December 2026. Worker version `fcdf10b0-af80-4a9c-b56f-2bbf8e09fa93` is the release baseline. The operator confirmed one matching notification and D1 recorded one attempt. Opening the website uses the separate gate below.
 
-### Rollback
+### Website-only release gate
+
+1. **Product** signs off the EN/DE form and manual review flow. **Privacy** signs off both notices, consent, retention, deletion and processor terms. **Operations** confirms Arash Kaffamanesh or the named alternate, verifies queue and mailbox access, and accepts responsibility for review, retention, the live test and rollback. Record separate approval for the website release itself.
+2. Record the previous working Pages run and commit. At preparation, the deployed baseline was `a574b0a62c1f59389b9683ae2999a18c68dbb0bb` (run `47398715163`) and both intake variables were unset. Review `git diff origin/main HEAD` from the candidate branch after refreshing `origin/main`. Limit release changes to the Early Access feature, bilingual notices and runbook. The checked-in Pages workflow auto-deploys on a push to `main`. Treat merging to `main` and dispatching that workflow as deployment actions.
+3. Only during the approved release window, set GitHub Actions repository variables `PUBLIC_EARLY_ACCESS_API_URL=https://early-access-api.kubernautic.com/v1/early-access` and `PUBLIC_TURNSTILE_SITE_KEY` to the public sitekey of the existing **Kubernautic Early Access Production** widget. Publish the exact approved candidate through `Deploy Kubernautic Website`. Record its commit and Pages run. This gate covers the website and these build variables. The intake Worker, DNS, portal, staging and Access are outside scope. [GitHub Actions variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)
+4. On the canonical site, check both language versions, the privacy links and the optional unchecked marketing checkbox. Before testing, check that the operator-controlled test address has no existing D1 row. In a real browser, submit once with that address and marketing unchecked. Complete a fresh Turnstile challenge and submit the same address once more as a duplicate. Require identical `202 received` responses, one D1 row for that address in `pending` state with consent off and both consent-evidence fields empty, and one operator email whose body matches the row UUID. Compare the first and duplicate results for the same row ID, original request timestamp and consent state. After the scheduled job, verify one send attempt and a sent timestamp, then obtain operator confirmation of exactly one matching message. Compare the row for this test address rather than global D1 totals. Keep evidence limited to the test UUID, times, status and counts. Stop on mismatch or ambiguous delivery and escalate before any replay. No Access approval or marketing send is part of the smoke test.
+
+### Website-only rollback
+
+Clear both Actions repository variables and run `Deploy Kubernautic Website` on the approved `main` revision with intake off. If the build itself is faulty, restore the recorded previous Pages build through the approved Pages workflow. Verify the EN/DE homepages have no intake CTA, the registration routes have no forms, and the prior site still loads. Rollback of the static site leaves the API and saved D1 rows available. If cached forms must be stopped at the API, use the separate infrastructure approval below.
+
+### Intake infrastructure rollback under separate approval
 
 1. If intake must stop immediately, remove only `early-access-api.kubernautic.com` from the intake Worker’s **Settings → Domains & Routes**. This also stops submissions from cached website pages. Verify the hostname no longer reaches the intake Worker and that alternate URLs remain disabled. Keep the Custom Domain detached in subsequent deployments until a new launch is approved.
 2. Clear both Actions repository variables and redeploy the reviewed website with intake off, or restore the previously recorded Pages artifact. Verify both localized routes have no form and the homepage has no Early Access CTA. Preserve D1 for reconciliation and normal retention. To stop sending, redeploy the dedicated intake Worker with `NOTIFY_PROVIDER=disabled`, the cron removed and the email binding omitted. Keep the intake domain detached if intake is paused. Verify the deployment and check for in-flight sends before reconciling the queue. Leave shared destination addresses, the portal, staging and their Access policies untouched.
