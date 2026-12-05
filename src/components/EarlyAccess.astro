@@ -1,0 +1,110 @@
+---
+import { audienceLabels, marketingNotice } from '../../early-access/contract.mjs';
+import { earlyAccess } from '../lib/early-access-config';
+
+const { locale } = Astro.props as { locale: 'en' | 'de' };
+const de = locale === 'de';
+const copy = de ? {
+  title: 'Early Access für', brand: 'Kubernautic',
+  intro: 'Entdecken Sie AI-native Kubernetes Operations in einer einheitlichen, evidenzbasierten Management-Umgebung.',
+  description: 'Fragen Sie Zugang zu unserer geschützten interaktiven Vorschau an. Wir prüfen Ihre Anfrage und melden uns, sobald ein Platz verfügbar ist.',
+  heading: 'Zugang anfragen', email: 'E-Mail-Adresse', audience: 'Ich interessiere mich als', choose: 'Bitte auswählen',
+  company: 'Unternehmen oder Organisation', optional: 'optional', privacy: 'Datenschutzhinweise',
+  privacyIntro: 'Mehr zur Verarbeitung Ihrer Angaben finden Sie unter', inactive: 'Anfragen sind derzeit nicht verfügbar.',
+  noScript: 'Aktivieren Sie JavaScript, um eine Anfrage zu senden.',
+  waiting: 'Sicherheitsprüfung wird geladen …', sending: 'Anfrage wird gesendet …',
+  received: 'Danke. Ihre Anfrage liegt uns vor. Wenn Sie bereits eine Anfrage gesendet haben, ist keine weitere nötig.',
+  verification: 'Bitte wiederholen Sie die Sicherheitsprüfung und versuchen Sie es erneut.',
+  rateLimited: 'Zu viele Anfragen. Bitte warten Sie eine Minute und versuchen Sie es erneut.',
+  invalid: 'Bitte prüfen Sie die Eingaben und versuchen Sie es erneut.',
+  unavailable: 'Die Anfrage konnte nicht bestätigt werden. Bitte versuchen Sie es später erneut.',
+  widget: 'Die Sicherheitsprüfung konnte nicht geladen werden. Laden Sie die Seite neu und versuchen Sie es erneut.',
+} : {
+  title: 'Get Early Access to', brand: 'Kubernautic',
+  intro: 'Explore AI-native Kubernetes operations with a unified, evidence-driven management experience.',
+  description: 'Request access to our protected interactive preview. We’ll review your request and contact you when access becomes available.',
+  heading: 'Request Early Access', email: 'Email address', audience: 'I’m interested as', choose: 'Select an audience',
+  company: 'Company or organization', optional: 'optional', privacy: 'Privacy Notice',
+  privacyIntro: 'See how we use your information in the', inactive: 'Requests are currently unavailable.',
+  noScript: 'Enable JavaScript to send a request.',
+  waiting: 'Loading the security check…', sending: 'Sending your request…',
+  received: 'Thank you. We have your request. If you already submitted one, there’s no need to send it again.',
+  verification: 'Please complete the security check again and retry.',
+  rateLimited: 'Too many requests. Wait a minute and try again.',
+  invalid: 'Please check the form and try again.',
+  unavailable: 'We couldn’t confirm your request. Please try again later.',
+  widget: 'The security check could not load. Reload the page and try again.',
+};
+---
+<section class="shell early-access" aria-labelledby="early-access-title">
+  <div class="early-access-intro">
+    <h1 id="early-access-title">{copy.title} <span class="gradient-text">{copy.brand}.</span></h1>
+    <p class="lead">{copy.intro}</p>
+    <p>{copy.description}</p>
+    <p class="tagline">Open to Innovators. Built for Enterprise.</p>
+  </div>
+  <div class="early-access-panel">
+    <h2>{copy.heading}</h2>
+    {earlyAccess ? (
+      <div data-early-access data-endpoint={earlyAccess.endpoint} data-sitekey={earlyAccess.sitekey}
+        data-locale={locale} data-copy={JSON.stringify(copy)}>
+        <form method="post">
+          <fieldset disabled>
+            <label class="field">{copy.email}
+              <input name="email" type="email" autocomplete="email" maxlength="254" required />
+            </label>
+            <label class="field">{copy.audience}
+              <select name="audience" required>
+                <option value="" disabled selected>{copy.choose}</option>
+                {Object.entries(audienceLabels).map(([value, labels]) => <option value={value}>{labels[de ? 1 : 0]}</option>)}
+              </select>
+            </label>
+            <label class="field"><span>{copy.company} <small>({copy.optional})</small></span>
+              <input name="company" type="text" autocomplete="organization" maxlength="120" />
+            </label>
+            <label class="consent">
+              <input name="marketingConsent" type="checkbox" autocomplete="off" />
+              <span>{marketingNotice[locale].text} <small>({copy.optional})</small></span>
+            </label>
+            <p class="privacy">{copy.privacyIntro} <a href={de ? '/de/datenschutz/' : '/privacy/'}>{copy.privacy}</a>.</p>
+            <div class="challenge" data-challenge></div>
+            <button type="submit" class="btn btn-primary" disabled>{copy.heading} <span aria-hidden="true">↗</span></button>
+          </fieldset>
+        </form>
+        <p data-result role="status" aria-live="polite" tabindex="-1" class="result"></p>
+        <noscript><p>{copy.noScript}</p></noscript>
+      </div>
+    ) : <p>{copy.inactive}</p>}
+  </div>
+</section>
+
+<script>
+  import '../scripts/early-access';
+</script>
+
+<style>
+  .early-access { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap:clamp(28px, 7vw, 112px); align-items:start; padding-block:clamp(48px, 8vw, 110px); }
+  .early-access-intro { padding-top:clamp(0px, 4vw, 56px); }
+  .early-access h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(44px, 6vw, 80px); letter-spacing:-.06em; line-height:1.04; margin:0 0 24px; }
+  .early-access-intro p { max-width:32rem; color:#aabbd0; font-size:1rem; line-height:1.65; }
+  .early-access-intro .lead { color:#eaf1fc; font-size:clamp(18px, 2vw, 23px); }
+  .early-access-intro .tagline { color:#87e8e8; font-weight:600; margin-top:32px; }
+  .early-access-panel { position:relative; border:1px solid #33495b; border-radius:20px; padding:clamp(18px, 3.2vw, 38px); background:linear-gradient(160deg, #102436, #0b1424 54%); box-shadow:0 20px 85px #0005; }
+  .early-access-panel h2 { font-family:'Space Grotesk',sans-serif; font-size:clamp(23px, 3vw, 30px); letter-spacing:-.03em; margin:0 0 20px; }
+  fieldset { display:grid; gap:16px; border:0; padding:0; margin:0; min-width:0; }
+  .field { display:grid; gap:7px; color:#eaf1fc; font-weight:600; }
+  .early-access small { color:#aabbd0; font-weight:400; }
+  .field input, .field select { width:100%; min-width:0; min-height:46px; border:1px solid #3a526a; border-radius:7px; background:#0a1322; color:#eaf1fc; font:inherit; font-weight:400; padding:9px 12px; }
+  .consent { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:10px; color:#c6d6e8; line-height:1.55; }
+  .consent input { accent-color:#6be5e7; width:17px; height:17px; margin:4px 0 0; }
+  .privacy, .result { margin:0; color:#b5c5d8; font-size:.94rem; line-height:1.55; }
+  .privacy a { color:#87e8e8; text-decoration:underline; text-underline-offset:3px; }
+  .challenge { min-width:0; }
+  .btn { border:0; width:100%; text-align:center; cursor:pointer; }
+  .btn:disabled { opacity:.65; cursor:default; transform:none; }
+  .result:not(:empty) { margin-top:14px; }
+  .result[data-state='success'] { color:#aef2d4; }
+  .result[data-state='error'] { color:#ffd2c9; }
+  .early-access :is(input, select, button, a, .result):focus-visible { outline:2px solid #7ae9ed; outline-offset:3px; }
+  @media (max-width:760px) { .early-access { grid-template-columns:minmax(0,1fr); } }
+</style>

@@ -11,6 +11,10 @@ npm run dev
 
 Open http://localhost:4321. Create a production build with `npm run build`.
 
+## Early Access registration
+
+See the [local setup and operator runbook](docs/early-access-mvp.md) for the separate website and registration Worker. The static website shows the request form and its homepage link only when both public build settings are configured.
+
 ## GitHub Pages
 
 Repository target: `openkubes/kubernautic-website` (public). The `main` branch builds with GitHub Actions and publishes `dist/` via Pages. In GitHub Settings → Pages, choose **GitHub Actions** as build/deployment source. Configure custom domain `kubernautic.com` and DNS according to GitHub's official documentation; enable **Enforce HTTPS** once certificate provisioning completes. `public/CNAME` is included.

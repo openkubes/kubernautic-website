@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import EarlyAccess from '../../components/EarlyAccess.astro';
+import { earlyAccess } from '../../lib/early-access-config';
+---
+<Base title="Kubernautic Early Access" description="Zugang zur geschützten interaktiven Vorschau von Kubernautic anfragen." noindex={!earlyAccess}>
+  <EarlyAccess locale="de" />
+</Base>
