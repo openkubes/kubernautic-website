@@ -53,6 +53,7 @@ try {
     '--config', config, '--persist-to', persist], { env, encoding: 'utf8' });
   assert.equal(migration.status, 0, 'local D1 migration');
   assert.match(migration.stdout, /0002_b2b.sql/);
+  assert.match(migration.stdout, /0003_email_quota_gate.sql/);
   const astro = 'node_modules/astro/bin/astro.mjs';
   const outDir = join(persist, 'site');
   const build = spawnSync(process.execPath, [astro, 'build', '--outDir', outDir], { env, encoding: 'utf8' });
@@ -126,6 +127,8 @@ try {
     await page.goto(link);
     await verify.click();
     await page.getByText(de ? /Dieser Link ist ungültig/ : /This link is invalid/).waitFor();
+    assert.equal(await page.getByRole('link', { name: de ? 'Neue Anfrage stellen' : 'Start a new request' })
+      .getAttribute('href'), base + '/early-access/');
     verifying = false;
     await page.getByRole('link', { name: de ? 'Neuen Bestätigungslink anfordern' : resendTitle }).click();
     await page.getByRole('heading', { name: resendTitle }).waitFor();

@@ -40,6 +40,8 @@ before(async () => {
   const statements = v2.trim().split(/\n\n+/).flatMap((block) =>
     block.startsWith('CREATE TRIGGER') ? [block] : block.split(';').filter((s) => s.trim()));
   await DB.batch(statements.map((s) => DB.prepare(s)));
+  const quota = await migration('0003_email_quota_gate.sql');
+  await DB.batch(quota.split(';').filter((stmt) => stmt.trim()).map((stmt) => DB.prepare(stmt)));
   legacyAfter = await get('early_access_requests', 'legacy@company.example');
 });
 after(async () => { await runtime?.dispose(); });
@@ -48,6 +50,7 @@ let sequence = 0;
 async function fixture(t, options = {}) {
   await DB.batch(['early_access_drafts', 'early_access_email_jobs', 'early_access_email_budget']
     .map((table) => DB.prepare(`DELETE FROM ${table}`)));
+  await run('UPDATE early_access_email_quota_gate SET next_probe_at = 0, backoff_seconds = 0, probe_claim = NULL WHERE id = 1');
   const email = `b2b-${++sequence}@customco.example`;
   const messages = [];
   let seconds = Math.floor(Date.now() / 1000);
@@ -214,6 +217,158 @@ test('exact expiry rejects the link and cron clears the digest and later deletes
   assert.equal(await job(id, 'verify'), null);
 });
 
+test('a queued verification with one hour left in draft retention is cancelled instead of sent', async (t) => {
+  const f = await fixture(t, { env: { APPLICANT_DAILY_LIMIT: '0' } });
+  assert.equal((await f.submit()).status, 202);
+  await f.flush();
+  const original = await f.draft();
+  assert.equal((await job(original.id, 'verify')).state, 'queued');
+  f.tick(7 * 86400 - 3600);
+  f.env.APPLICANT_DAILY_LIMIT = '75';
+  await f.cron();
+  assert.equal(f.messages.length, 0);
+  assert.equal((await f.draft()).token_hash, null);
+  const closed = await job(original.id, 'verify');
+  assert.equal(closed.state, 'cancelled');
+  assert.equal(closed.error_code, 'verification_window_closed');
+  assert.equal(closed.attempts, 0);
+  assert.deepEqual(await (await f.resend()).json(), { code: 'received' });
+  assert.equal((await f.draft()).generation, 1);
+
+  f.tick(3600);
+  assert.equal((await f.submit()).status, 202);
+  await f.flush();
+  const fresh = await f.draft();
+  assert.notEqual(fresh.id, original.id);
+  assert.equal(await job(original.id, 'verify'), null);
+  assert.equal(f.messages.length, 1);
+  assert.equal((await f.verify(tokenFrom(f.messages[0]))).status, 200);
+});
+
+test('a resend at day six advertises an absolute expiry and can be consumed once up to the deadline', async (t) => {
+  const f = await fixture(t);
+  await f.submit(); await f.flush();
+  const original = await f.draft();
+  f.tick(6 * 86400);
+  assert.equal((await f.resend('de')).status, 202);
+  await f.flush();
+  const final = await f.draft();
+  assert.equal(final.generation, 2);
+  assert.equal(final.token_expires_at, original.created_at + 7 * 86400);
+  assert.match(f.messages[1].text, /UTC gültig/);
+  const expectedTime = new Intl.DateTimeFormat('de', {
+    dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC',
+  }).format(final.token_expires_at * 1000);
+  assert.ok(f.messages[1].text.includes(expectedTime));
+  f.tick(1);
+  await f.resend(); await f.flush();
+  assert.equal((await f.draft()).generation, 2);
+  f.tick(86400 - 2);
+  const token = tokenFrom(f.messages[1]);
+  assert.equal((await f.verify(token)).status, 200);
+  assert.equal((await f.verify(token)).status, 400);
+});
+
+test('a resend queued at day six cannot issue a token when dispatch is delayed past that boundary', async (t) => {
+  const f = await fixture(t);
+  await f.submit(); await f.flush();
+  const id = (await f.draft()).id;
+  f.tick(6 * 86400);
+  f.env.APPLICANT_DAILY_LIMIT = '0';
+  await f.resend(); await f.flush();
+  assert.equal((await job(id, 'verify', 2)).state, 'queued');
+  f.tick(1);
+  f.env.APPLICANT_DAILY_LIMIT = '75';
+  await f.cron();
+  assert.equal(f.messages.length, 1);
+  assert.equal((await f.draft()).token_hash, null);
+  assert.equal((await job(id, 'verify', 2)).state, 'cancelled');
+  f.tick(86400 - 1);
+  await f.cron();
+  assert.equal(await f.draft(), null);
+  assert.equal(await job(id, 'verify', 2), null);
+});
+
+test('confirmed provider daily-quota rejection retains the job and retries after both gates allow it', async (t) => {
+  let calls = 0;
+  const f = await fixture(t, { send: () => {
+    if (++calls === 1) throw Object.assign(new Error('quota fixture'), { code: 'E_DAILY_LIMIT_EXCEEDED' });
+    return { messageId: 'provider-recovery' };
+  } });
+  assert.equal((await f.submit()).status, 202);
+  await f.flush();
+  const rejected = await f.draft();
+  const first = await job(rejected.id, 'verify');
+  assert.equal(first.state, 'queued');
+  assert.equal(first.error_code, 'E_DAILY_LIMIT_EXCEEDED');
+  assert.equal(first.claim, null);
+  assert.equal(first.next_at - f.clock(), 3600);
+  f.tick(3599);
+  await f.cron();
+  assert.equal(calls, 1);
+
+  f.tick(1);
+  f.env.APPLICANT_DAILY_LIMIT = '0';
+  await f.cron();
+  assert.equal(calls, 1);
+  f.env.APPLICANT_DAILY_LIMIT = '75';
+  await Promise.all([f.cron(), f.cron()]);
+  const recovered = await job(rejected.id, 'verify');
+  assert.equal(calls, 2);
+  assert.equal(recovered.attempts, 2);
+  assert.equal(recovered.state, 'accepted');
+  assert.equal((await one('SELECT next_probe_at FROM early_access_email_quota_gate')).next_probe_at, 0);
+  assert.equal((await f.verify(tokenFrom(f.messages[0]))).status, 400);
+  assert.equal((await f.verify(tokenFrom(f.messages[1]))).status, 200);
+});
+
+test('persistent provider exhaustion allows a single shared probe per window and caps backoff at one day', async (t) => {
+  const f = await fixture(t, { send: () => {
+    throw Object.assign(new Error('quota fixture'), { code: 'E_DAILY_LIMIT_EXCEEDED' });
+  } });
+  await f.submit(); await f.flush();
+  for (const other of ['two@company.example', 'three@company.example']) {
+    await f.submit({ email: other }); await f.flush();
+  }
+  assert.equal(f.messages.length, 1);
+  for (const [index, hours] of [1, 2, 4, 8, 16, 24, 24].entries()) {
+    const gate = await one('SELECT * FROM early_access_email_quota_gate WHERE id = 1');
+    assert.equal(gate.backoff_seconds, hours * 3600);
+    assert.equal(gate.next_probe_at - f.clock(), hours * 3600);
+    f.tick(hours * 3600 - 1);
+    await f.cron();
+    assert.equal(f.messages.length, index + 1);
+    f.tick(1);
+    await Promise.all([f.cron(), f.cron()]);
+    assert.equal(f.messages.length, index + 2);
+  }
+  const state = await one("SELECT COUNT(*) AS count FROM early_access_email_jobs WHERE kind = 'verify' AND state = 'queued'");
+  assert.equal(state.count, 3);
+});
+
+test('an ambiguous quota probe is never replayed and cannot reopen the applicant gate', async (t) => {
+  let calls = 0;
+  const f = await fixture(t, { send: () => {
+    if (++calls === 1) throw Object.assign(new Error('quota fixture'), { code: 'E_DAILY_LIMIT_EXCEEDED' });
+    if (calls === 2) throw new Error('simulated disconnect');
+    return { messageId: 'later-independent-job' };
+  } });
+  await f.submit(); await f.flush();
+  f.tick(3600);
+  await f.cron();
+  const rejected = await f.draft();
+  assert.equal((await job(rejected.id, 'verify')).state, 'ambiguous');
+  await f.submit({ email: 'waiting@company.example' }); await f.flush();
+  await f.cron();
+  assert.equal(calls, 2);
+  f.tick(3600);
+  await f.cron();
+  assert.equal(calls, 3);
+  assert.equal(f.messages[2].to, 'waiting@company.example');
+  assert.equal((await job(rejected.id, 'verify')).attempts, 2);
+  assert.equal((await job(rejected.id, 'verify')).state, 'ambiguous');
+});
+
 test('retry is bounded and rotates the hash only after an explicit transient rejection', async (t) => {
   let attempts = 0;
   const f = await fixture(t, { send: () => {
@@ -316,13 +471,17 @@ test('legacy v1 writes close at cutover and legacy notification recovery ignores
   f.env.INTAKE_MODE = 'legacy';
   assert.equal((await f.call('/v1/early-access', v1)).status, 202);
   assert.equal((await get('early_access_requests', v1.email)).intake_version, 1);
-  f.env.INTAKE_MODE = 'closed'; f.env.B2B_SEND_ENABLED = 'false'; f.env.NOTIFY_PROVIDER = 'cloudflare';
+  f.env.INTAKE_MODE = 'closed'; f.env.B2B_SEND_ENABLED = 'false'; f.env.B2B_VERIFY_ENABLED = 'false';
+  f.env.NOTIFY_PROVIDER = 'cloudflare';
   await f.cron();
   assert.equal(f.messages.length, 2);
   assert.equal(f.messages[1].text, (await get('early_access_requests', v1.email)).id);
   assert.equal((await f.request()).notification_attempts, 0);
   assert.equal((await job(item.id, 'pending')).state, 'queued');
   assert.equal((await f.call('/v1/early-access', v1)).status, 410);
+  assert.equal((await f.submit()).status, 503);
+  assert.equal((await f.resend()).status, 503);
+  assert.equal((await f.verify('A'.repeat(43))).status, 503);
 });
 
 test('approval requires verified request and explicit grant evidence; deletion removes all related jobs', async (t) => {

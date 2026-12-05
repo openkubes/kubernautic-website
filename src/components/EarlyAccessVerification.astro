@@ -13,6 +13,8 @@ const copy = de ? {
   invalid: 'Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet.',
   unavailable: 'Die Bestätigung ist derzeit nicht möglich. Bitte versuchen Sie es später erneut.',
   resend: 'Neuen Bestätigungslink anfordern',
+  recovery: 'Bis sechs Tage nach der ersten Anfrage können Sie einen neuen Link anfordern. Ist die Anfrage mindestens sieben Tage alt, stellen Sie eine neue Anfrage.',
+  restart: 'Neue Anfrage stellen',
   noScript: 'Aktivieren Sie JavaScript, um Ihre E-Mail-Adresse zu bestätigen.',
 } : {
   title: 'Verify your email address',
@@ -23,6 +25,8 @@ const copy = de ? {
   invalid: 'This link is invalid, expired or has already been used.',
   unavailable: 'Verification is temporarily unavailable. Please try again later.',
   resend: 'Request another verification link',
+  recovery: 'You can request another link up to six days after submitting. If your request is at least seven days old, start a new one.',
+  restart: 'Start a new request',
   noScript: 'Enable JavaScript to verify your email address.',
 };
 const endpoint = earlyAccess ? earlyAccess.endpoint + '/verify' : '';
@@ -46,7 +50,9 @@ const connectOrigin = endpoint ? new URL(endpoint).origin : "'none'";
     <p>{copy.intro}</p>
     <button class="btn btn-primary" type="button" disabled>{copy.button}</button>
     <p role="status" tabindex="-1">{!endpoint && copy.unavailable}</p>
-    <a href={de ? '/de/early-access/?resend=1' : '/early-access/?resend=1'}>{copy.resend}</a>
+    <p>{copy.recovery}</p>
+    <p><a href={de ? '/de/early-access/?resend=1' : '/early-access/?resend=1'}>{copy.resend}</a></p>
+    <p><a href={de ? '/de/early-access/' : '/early-access/'}>{copy.restart}</a></p>
     <noscript><p>{copy.noScript}</p></noscript>
   </main>
   <script is:inline type="module" src="/early-access-verify.js"></script>
