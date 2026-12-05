@@ -17,6 +17,7 @@ export async function notifyPending(env, { now = Date.now } = {}) {
       WHERE id = (
         SELECT id FROM early_access_requests
         WHERE notification_sent_at IS NULL AND notification_next_at <= ?
+          ${env.B2B_SCHEMA_READY === 'true' ? 'AND intake_version = 1' : ''}
         ORDER BY notification_next_at, requested_at, id LIMIT 1
       )
       RETURNING id, notification_attempts

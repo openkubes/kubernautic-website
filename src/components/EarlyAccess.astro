@@ -1,34 +1,38 @@
 ---
-import { audienceLabels, marketingNotice } from '../../early-access/contract.mjs';
+import { audienceLabels } from '../../early-access/contract.mjs';
 import { earlyAccess } from '../lib/early-access-config';
 
 const { locale } = Astro.props as { locale: 'en' | 'de' };
 const de = locale === 'de';
 const copy = de ? {
-  title: 'Early Access für', brand: 'Kubernautic',
+  title: 'B2B-Frühzugang für', brand: 'Kubernautic',
   intro: 'Entdecken Sie AI-native Kubernetes Operations in einer einheitlichen, evidenzbasierten Management-Umgebung.',
-  description: 'Fragen Sie Zugang zu unserer geschützten interaktiven Vorschau an. Wir prüfen Ihre Anfrage und melden uns, sobald ein Platz verfügbar ist.',
-  heading: 'Zugang anfragen', email: 'E-Mail-Adresse', audience: 'Ich interessiere mich als', choose: 'Bitte auswählen',
-  company: 'Unternehmen oder Organisation', optional: 'optional', privacy: 'Datenschutzhinweise',
+  description: 'Der B2B-Frühzugang ist geöffnet. Der Community-Frühzugang folgt zu einem späteren Zeitpunkt. Bitte geben Sie eine geschäftliche E-Mail-Adresse und Ihr Unternehmen oder Ihre Organisation an. Die Bestätigung Ihrer E-Mail-Adresse gewährt keinen Portalzugang. Wir prüfen jede Anfrage manuell.',
+  heading: 'Zugang anfragen', email: 'Geschäftliche E-Mail-Adresse', audience: 'Berufliche Rolle', choose: 'Bitte auswählen',
+  company: 'Unternehmen oder Organisation', privacy: 'Datenschutzhinweise',
   privacyIntro: 'Mehr zur Verarbeitung Ihrer Angaben finden Sie unter', inactive: 'Anfragen sind derzeit nicht verfügbar.',
+  resend: 'Bestätigungslink erneut anfordern', back: 'Zugang anfragen',
+  business: 'Bitte geben Sie eine geschäftliche E-Mail-Adresse an. Bei Fragen wenden Sie sich an uns.',
   noScript: 'Aktivieren Sie JavaScript, um eine Anfrage zu senden.',
   waiting: 'Sicherheitsprüfung wird geladen …', sending: 'Anfrage wird gesendet …',
-  received: 'Danke. Ihre Anfrage liegt uns vor. Wenn Sie bereits eine Anfrage gesendet haben, ist keine weitere nötig.',
+  received: 'Falls diese Anfrage für eine Bestätigung infrage kommt, erhalten Sie einen Link per E-Mail. Die Freigabe des Portalzugangs erfolgt separat.',
   verification: 'Bitte wiederholen Sie die Sicherheitsprüfung und versuchen Sie es erneut.',
   rateLimited: 'Zu viele Anfragen. Bitte warten Sie eine Minute und versuchen Sie es erneut.',
   invalid: 'Bitte prüfen Sie die Eingaben und versuchen Sie es erneut.',
   unavailable: 'Die Anfrage konnte nicht bestätigt werden. Bitte versuchen Sie es später erneut.',
   widget: 'Die Sicherheitsprüfung konnte nicht geladen werden. Laden Sie die Seite neu und versuchen Sie es erneut.',
 } : {
-  title: 'Get Early Access to', brand: 'Kubernautic',
+  title: 'Get B2B Early Access to', brand: 'Kubernautic',
   intro: 'Explore AI-native Kubernetes operations with a unified, evidence-driven management experience.',
-  description: 'Request access to our protected interactive preview. We’ll review your request and contact you when access becomes available.',
-  heading: 'Request Early Access', email: 'Email address', audience: 'I’m interested as', choose: 'Select an audience',
-  company: 'Company or organization', optional: 'optional', privacy: 'Privacy Notice',
+  description: 'B2B Early Access is open. Community Early Access will follow in a later phase. A business email address and company or organization are required. Verifying your email does not grant portal access. We review each request manually.',
+  heading: 'Request Early Access', email: 'Business email address', audience: 'Professional role', choose: 'Select an audience',
+  company: 'Company or organization', privacy: 'Privacy Notice',
   privacyIntro: 'See how we use your information in the', inactive: 'Requests are currently unavailable.',
+  resend: 'Request another verification link', back: 'Request Early Access',
+  business: 'Use a business email address. Contact us if your business address is rejected.',
   noScript: 'Enable JavaScript to send a request.',
   waiting: 'Loading the security check…', sending: 'Sending your request…',
-  received: 'Thank you. We have your request. If you already submitted one, there’s no need to send it again.',
+  received: 'If this request is eligible for verification, we’ll email a link. Portal access requires separate approval.',
   verification: 'Please complete the security check again and retry.',
   rateLimited: 'Too many requests. Wait a minute and try again.',
   invalid: 'Please check the form and try again.',
@@ -44,7 +48,7 @@ const copy = de ? {
     <p class="tagline">Open to Engineers. Built for Enterprise.</p>
   </div>
   <div class="early-access-panel">
-    <h2>{copy.heading}</h2>
+    <h2 data-form-heading>{copy.heading}</h2>
     {earlyAccess ? (
       <div data-early-access data-endpoint={earlyAccess.endpoint} data-sitekey={earlyAccess.sitekey}
         data-locale={locale} data-copy={JSON.stringify(copy)}>
@@ -53,25 +57,22 @@ const copy = de ? {
             <label class="field">{copy.email}
               <input name="email" type="email" autocomplete="email" maxlength="254" required />
             </label>
-            <label class="field">{copy.audience}
+            <label class="field" data-registration-field>{copy.audience}
               <select name="audience" required>
                 <option value="" disabled selected>{copy.choose}</option>
                 {Object.entries(audienceLabels).map(([value, labels]) => <option value={value}>{labels[de ? 1 : 0]}</option>)}
               </select>
             </label>
-            <label class="field"><span>{copy.company} <small>({copy.optional})</small></span>
-              <input name="company" type="text" autocomplete="organization" maxlength="120" />
-            </label>
-            <label class="consent">
-              <input name="marketingConsent" type="checkbox" autocomplete="off" />
-              <span>{marketingNotice[locale].text} <small>({copy.optional})</small></span>
+            <label class="field" data-registration-field>{copy.company}
+              <input name="company" type="text" autocomplete="organization" maxlength="120" required />
             </label>
             <p class="privacy">{copy.privacyIntro} <a href={de ? '/de/datenschutz/' : '/privacy/'}>{copy.privacy}</a>.</p>
             <div class="challenge" data-challenge></div>
-            <button type="submit" class="btn btn-primary" disabled>{copy.heading} <span aria-hidden="true">↗</span></button>
+            <button type="submit" class="btn btn-primary" disabled><span data-submit-copy>{copy.heading}</span> <span aria-hidden="true">↗</span></button>
           </fieldset>
         </form>
         <p data-result role="status" aria-live="polite" tabindex="-1" class="result"></p>
+        <p class="privacy form-links"><a data-resend-link href="?resend=1">{copy.resend}</a> · <a href={de ? "/de/contact/" : "/contact/"}>{de ? "Kontakt" : "Contact"}</a></p>
         <noscript><p>{copy.noScript}</p></noscript>
       </div>
     ) : <p>{copy.inactive}</p>}
@@ -93,12 +94,11 @@ const copy = de ? {
   .early-access-panel h2 { font-family:'Space Grotesk',sans-serif; font-size:clamp(23px, 3vw, 30px); letter-spacing:-.03em; margin:0 0 20px; }
   fieldset { display:grid; gap:16px; border:0; padding:0; margin:0; min-width:0; }
   .field { display:grid; gap:7px; color:#eaf1fc; font-weight:600; }
-  .early-access small { color:#aabbd0; font-weight:400; }
   .field input, .field select { width:100%; min-width:0; min-height:46px; border:1px solid #3a526a; border-radius:7px; background:#0a1322; color:#eaf1fc; font:inherit; font-weight:400; padding:9px 12px; }
-  .consent { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:10px; color:#c6d6e8; line-height:1.55; }
-  .consent input { accent-color:#6be5e7; width:17px; height:17px; margin:4px 0 0; }
   .privacy, .result { margin:0; color:#b5c5d8; font-size:.94rem; line-height:1.55; }
   .privacy a { color:#87e8e8; text-decoration:underline; text-underline-offset:3px; }
+  .early-access [hidden] { display:none; }
+  .form-links { margin-top:16px; }
   .challenge { min-width:0; }
   .btn { border:0; width:100%; text-align:center; cursor:pointer; }
   .btn:disabled { opacity:.65; cursor:default; transform:none; }

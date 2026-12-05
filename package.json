@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "early-access:db": "wrangler d1 migrations apply DB --local --config wrangler.early-access.local.jsonc",
     "early-access:dev": "wrangler dev --local --ip 127.0.0.1 --port 8787 --config wrangler.early-access.local.jsonc",
-    "test:early-access": "node --test early-access/test/*.test.mjs"
+    "test:early-access": "node --test early-access/test/*.test.mjs",
+    "test:early-access:browser": "node early-access/test/browser.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -17,6 +18,7 @@
   },
   "devDependencies": {
     "miniflare": "5.20261201.0-beta",
+    "playwright-core": "1.65.2",
     "wrangler": "4.171.0"
   }
 }

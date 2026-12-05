@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import { earlyAccess } from '../lib/early-access-config';
+
+const { locale } = Astro.props as { locale: 'en' | 'de' };
+const de = locale === 'de';
+const copy = de ? {
+  title: 'E-Mail-Adresse bestätigen',
+  intro: 'Bestätigen Sie Ihre geschäftliche E-Mail-Adresse, damit wir Ihre Anfrage prüfen können.',
+  button: 'E-Mail-Adresse bestätigen',
+  sending: 'E-Mail-Adresse wird bestätigt …',
+  success: 'Ihre E-Mail-Adresse ist bestätigt. Ihre Anfrage wartet auf manuelle Freigabe. Der Portalzugang ist noch nicht freigegeben.',
+  invalid: 'Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet.',
+  unavailable: 'Die Bestätigung ist derzeit nicht möglich. Bitte versuchen Sie es später erneut.',
+  resend: 'Neuen Bestätigungslink anfordern',
+  noScript: 'Aktivieren Sie JavaScript, um Ihre E-Mail-Adresse zu bestätigen.',
+} : {
+  title: 'Verify your email address',
+  intro: 'Verify your business email address so we can review your request.',
+  button: 'Verify email address',
+  sending: 'Verifying your email address…',
+  success: 'Your email address is verified. Your request is pending manual review. Portal access has not been granted yet.',
+  invalid: 'This link is invalid, expired or has already been used.',
+  unavailable: 'Verification is temporarily unavailable. Please try again later.',
+  resend: 'Request another verification link',
+  noScript: 'Enable JavaScript to verify your email address.',
+};
+const endpoint = earlyAccess ? earlyAccess.endpoint + '/verify' : '';
+const connectOrigin = endpoint ? new URL(endpoint).origin : "'none'";
+---
+<!DOCTYPE html>
+<html lang={locale}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy"
+    content={`default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src ${connectOrigin}; base-uri 'none'; form-action 'none'`} />
+  <title>{copy.title} | Kubernautic</title>
+</head>
+<body>
+  <main class="shell verify" data-verify-endpoint={endpoint} data-copy={JSON.stringify(copy)}>
+    <img src="/kubernautic-mark.svg" width="48" height="48" alt="Kubernautic" />
+    <h1>{copy.title}</h1>
+    <p>{copy.intro}</p>
+    <button class="btn btn-primary" type="button" disabled>{copy.button}</button>
+    <p role="status" tabindex="-1">{!endpoint && copy.unavailable}</p>
+    <a href={de ? '/de/early-access/?resend=1' : '/early-access/?resend=1'}>{copy.resend}</a>
+    <noscript><p>{copy.noScript}</p></noscript>
+  </main>
+  <script is:inline type="module" src="/early-access-verify.js"></script>
+</body>
+</html>
+
+<style>
+  .verify { max-width:42rem; padding-block:clamp(44px, 12vw, 130px); }
+  .verify h1 { margin-block:24px 16px; }
+  .verify button { margin-block:20px; border:0; cursor:pointer; }
+  .verify button:disabled { display:none; }
+  .verify a { color:#87e8e8; text-decoration:underline; }
+</style>

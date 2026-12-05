@@ -18,3 +18,6 @@ export const marketingNotice = {
 };
 
 export const challengeAction = 'early_access';
+
+export const legacyEndpoint = '/v1/early-access';
+export const b2bEndpoint = '/v1.1/early-access';

@@ -14,17 +14,28 @@
     "ALLOWED_ORIGIN": "https://kubernautic.com",
     "TURNSTILE_HOSTNAME": "kubernautic.com",
     "NOTIFY_PROVIDER": "disabled",
+    "B2B_SCHEMA_READY": "false",
+    "INTAKE_MODE": "legacy",
+    "B2B_VERIFY_ENABLED": "false",
+    "B2B_SEND_ENABLED": "false",
+    "APPLICANT_DAILY_LIMIT": "75",
+    "APPLICANT_MONTHLY_LIMIT": "2000",
     "NOTIFY_TO": "operator@example.invalid"
   },
   "send_email": [{
     "name": "NOTIFY_OPS",
     "destination_address": "operator@example.invalid"
+  }, {
+    "name": "NOTIFY_APPLICANT",
+    "allowed_sender_addresses": ["access@notify.kubernautic.com"]
   }],
+  "triggers": { "crons": ["*/5 * * * *"] },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "kubernautic-early-access",
     "database_id": "REPLACE_WITH_APPROVED_D1_UUID",
-    "migrations_dir": "early-access/migrations"
+    "migrations_dir": "early-access/migrations",
+    "jurisdiction": "eu"
   }],
   "ratelimits": [{
     "name": "REGISTRATION_LIMIT",
