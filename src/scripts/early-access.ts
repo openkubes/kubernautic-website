@@ -25,6 +25,18 @@ if (root) {
   const result = root.querySelector<HTMLElement>('[data-result]')!;
   const copy = JSON.parse(root.dataset.copy!);
   const { endpoint, sitekey, locale } = root.dataset;
+  const resend = new URLSearchParams(location.search).get('resend') === '1';
+  if (resend) {
+    document.querySelector<HTMLElement>('[data-form-heading]')!.textContent = copy.resend;
+    button.querySelector<HTMLElement>('[data-submit-copy]')!.textContent = copy.resend;
+    const link = root.querySelector<HTMLAnchorElement>('[data-resend-link]')!;
+    link.href = location.pathname;
+    link.textContent = copy.back;
+    for (const field of form.querySelectorAll<HTMLElement>('[data-registration-field]')) {
+      field.hidden = true;
+      field.querySelector<HTMLInputElement | HTMLSelectElement>('input, select')!.disabled = true;
+    }
+  }
   let token = '';
   let widget: string | undefined;
   let turnstile: Turnstile | undefined;
@@ -54,7 +66,7 @@ if (root) {
     form.setAttribute('aria-busy', 'true');
     show(copy.sending);
     try {
-      const response = await fetch(endpoint!, {
+      const response = await fetch(resend ? endpoint + '/resend' : endpoint!, {
         method: 'POST',
         credentials: 'omit',
         redirect: 'error',
@@ -63,10 +75,8 @@ if (root) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: data.get('email'),
-          audience: data.get('audience'),
-          company: data.get('company'),
+          ...(resend ? {} : { audience: data.get('audience'), company: data.get('company') }),
           locale,
-          marketingConsent: data.has('marketingConsent'),
           turnstileToken: token,
         }),
       });
@@ -79,7 +89,7 @@ if (root) {
         return;
       }
       const message = code === 'verification_failed' ? copy.verification :
-        response.status === 429 ? copy.rateLimited : code === 'invalid_input' ? copy.invalid : copy.unavailable;
+        code === 'business_email_required' ? copy.business : response.status === 429 ? copy.rateLimited : code === 'invalid_input' ? copy.invalid : copy.unavailable;
       show(message, 'error');
     } catch {
       show(copy.unavailable, 'error');

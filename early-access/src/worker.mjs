@@ -1,12 +1,13 @@
-import { audienceLabels, challengeAction, marketingNotice } from '../contract.mjs';
+import { audienceLabels, challengeAction, legacyEndpoint, marketingNotice } from '../contract.mjs';
 import { notifyPending } from './notifications.mjs';
 
-const endpoint = '/v1/early-access';
+import { b2bPaths, handleB2B } from './b2b.mjs';
+import { epochSeconds, maintainB2B } from './b2b-notifications.mjs';
+import { normalizeEmail } from './business-email.mjs';
 const maxBodyBytes = 8192;
 const turnstileEndpoint = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const localSecret = '1x0000000000000000000000000000000AA';
 const fields = new Set(['email', 'audience', 'company', 'locale', 'marketingConsent', 'turnstileToken']);
-const emailPattern = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 function reply(origin, status, code, extra = {}) {
   const headers = {
@@ -54,9 +55,9 @@ function registration(input) {
       (input.company !== undefined && typeof input.company !== 'string') ||
       typeof input.turnstileToken !== 'string') return null;
 
-  const email = input.email.trim().toLowerCase();
+  const email = normalizeEmail(input.email);
   const company = input.company?.trim() || null;
-  if (email.length > 254 || email.indexOf('@') > 64 || !emailPattern.test(email) ||
+  if (!email ||
       (company && (company.length > 120 || /[\u0000-\u001f\u007f]/.test(company))) ||
       !input.turnstileToken || input.turnstileToken.length > 2048) return null;
 
@@ -88,10 +89,12 @@ async function verifyChallenge(env, token, outbound) {
   return verification.hostname === env.TURNSTILE_HOSTNAME && verification.action === challengeAction;
 }
 
-export function createWorker(outbound = fetch) {
+export function createWorker(outbound = fetch, clock = epochSeconds) {
   return {
-    async fetch(request, env) {
-      if (new URL(request.url).pathname !== endpoint) return reply(null, 404, 'not_found');
+    async fetch(request, env, ctx) {
+      const path = new URL(request.url).pathname;
+      const b2b = b2bPaths.has(path);
+      if (!b2b && path !== legacyEndpoint) return reply(null, 404, 'not_found');
       const origin = request.headers.get('Origin');
       if (!origin || origin !== env.ALLOWED_ORIGIN) return reply(null, 403, 'origin_not_allowed');
 
@@ -113,13 +116,24 @@ export function createWorker(outbound = fetch) {
         return reply(origin, 415, 'invalid_input');
       }
 
+      if (!b2b && env.INTAKE_MODE && env.INTAKE_MODE !== 'legacy') {
+        return reply(origin, 410, 'intake_moved');
+      }
+
       try {
         const ip = request.headers.get('CF-Connecting-IP') || (env.APP_ENV === 'local' ? 'local-development' : null);
         if (!ip) return reply(origin, 403, 'request_not_allowed');
         if (!(await env.REGISTRATION_LIMIT.limit({ key: ip })).success) {
           return reply(origin, 429, 'rate_limited', { 'Retry-After': '60' });
         }
-        const input = registration(await readJson(request));
+        const payload = await readJson(request);
+        if (b2b) {
+          if (env.B2B_SCHEMA_READY !== 'true') return reply(origin, 503, 'unavailable');
+          const [status, code] = await handleB2B(path, payload, env, ctx,
+            (token) => verifyChallenge(env, token, outbound), clock);
+          return reply(origin, status, code);
+        }
+        const input = registration(payload);
         if (!input) return reply(origin, 400, 'invalid_input');
         if (!await verifyChallenge(env, input.token, outbound)) return reply(origin, 400, 'verification_failed');
 
@@ -142,6 +156,13 @@ export function createWorker(outbound = fetch) {
         await notifyPending(env);
       } catch {
         console.error('early_access_notification_queue_unavailable');
+      }
+      if (env.B2B_SCHEMA_READY === 'true') {
+        try {
+          await maintainB2B(env, clock);
+        } catch {
+          console.error('early_access_b2b_queue_unavailable');
+        }
       }
     },
   };

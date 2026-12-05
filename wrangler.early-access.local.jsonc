@@ -10,8 +10,19 @@
     "ALLOWED_ORIGIN": "http://localhost:4321",
     "TURNSTILE_HOSTNAME": "localhost",
     "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
-    "NOTIFY_PROVIDER": "disabled"
+    "NOTIFY_PROVIDER": "disabled",
+    "NOTIFY_TO": "operator@example.invalid",
+    "B2B_SCHEMA_READY": "true",
+    "INTAKE_MODE": "b2b",
+    "B2B_VERIFY_ENABLED": "true",
+    "B2B_SEND_ENABLED": "true",
+    "APPLICANT_DAILY_LIMIT": "75",
+    "APPLICANT_MONTHLY_LIMIT": "2000"
   },
+  "send_email": [
+    { "name": "NOTIFY_OPS", "destination_address": "operator@example.invalid" },
+    { "name": "NOTIFY_APPLICANT", "allowed_sender_addresses": ["access@notify.kubernautic.com"] }
+  ],
   "d1_databases": [{
     "binding": "DB",
     "database_name": "kubernautic-early-access-local",
@@ -21,6 +32,6 @@
   "ratelimits": [{
     "name": "REGISTRATION_LIMIT",
     "namespace_id": "51801",
-    "simple": { "limit": 5, "period": 60 }
+    "simple": { "limit": 15, "period": 60 }
   }]
 }
