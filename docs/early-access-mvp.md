@@ -33,14 +33,28 @@ curl -i http://127.0.0.1:8787/v1/early-access \
 
 - Eight automated tests passed against actual local Miniflare D1 and rate-limit bindings, with fixture Siteverify and notification responses. Coverage includes malformed input, rejected challenges, simultaneous duplicates, consent evidence, CORS, notification failure and retry, and the absence of an Access call on submission.
 - The local Wrangler migration applied and the running Worker returned `202` with Cloudflare's public dummy Turnstile key. Desktop and mobile Chromium smoke tests checked localized form rendering, default unchecked consent, first and repeated submission receipts through the local API, pending and retry UI, and network destinations. Only reserved test addresses were submitted.
-- The unchanged default Astro build produced 38 pages with registration gated off. Production account integration, the real widget, and real notification delivery await the approved setup.
+- The final Worker suite passed all eight tests. Wrangler 4.171.0 dry-ran the production example, and both Astro builds produced 38 pages. HTML checks verified the EN/DE notice links, tagline and optional unchecked consent in the enabled build, and the absence of the forms and homepage links in the disabled build. Live account integration and the real widget still require authorized verification. Email delivery stays disabled at launch.
+
+Run the final release checks locally from the repository root. The Wrangler command only bundles the Worker and validates the example configuration. The Astro build uses a public placeholder and must stay local.
+
+```bash
+npm run test:early-access
+WRANGLER_SEND_METRICS=false npm exec -- wrangler deploy \
+  --config wrangler.early-access.production.example.jsonc --no-autoconfig --dry-run \
+  --outdir .wrangler/production-readiness
+PUBLIC_EARLY_ACCESS_API_URL= PUBLIC_TURNSTILE_SITE_KEY= npm run build
+PUBLIC_EARLY_ACCESS_API_URL=https://early-access-api.kubernautic.com/v1/early-access \
+PUBLIC_TURNSTILE_SITE_KEY=PUBLIC_TEST_SITEKEY_PLACEHOLDER npm run build
+```
+
+Check both localized pages in the disabled build for the absence of the form. In the production-shaped build, check the exact API URL, the approved tagline, each locale’s privacy link, and an optional unchecked consent field. For actual local submission, use the loopback servers and dummy widget above.
 
 ## Settings and secrets
 
 | Setting | Location and value |
 | --- | --- |
-| `PUBLIC_EARLY_ACCESS_API_URL` | Astro build environment. Set the exact full intake URL. Use HTTPS for a real deployment. |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Astro build environment. A public widget key only. |
+| `PUBLIC_EARLY_ACCESS_API_URL` | Astro build environment. Proposed value `https://early-access-api.kubernautic.com/v1/early-access`. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Astro build environment. Use the sitekey from the production widget. This value is public. |
 | `ALLOWED_ORIGIN`, `TURNSTILE_HOSTNAME`, `APP_ENV` | Worker variables. Proposed exact website origin `https://kubernautic.com`, widget hostname `kubernautic.com`, environment `production`. Keep the site's canonical redirect behavior so browser requests originate only from the allowed host. |
 | `TURNSTILE_SECRET_KEY` | Future Worker secret. Use the real widget secret only after approval. Keep it out of Astro, JSONC and Git. |
 | `DB`, `REGISTRATION_LIMIT` | Dedicated D1 binding and independent rate-limit namespace. The example database ID is a placeholder. Confirm namespace uniqueness within the target account. The proposed limit is five registration attempts per trusted Cloudflare connecting IP per 60 seconds. It is approximate and per Cloudflare location, and shared IPs share a budget. CORS controls browser origin. Turnstile and rate limiting enforce the abuse controls. |
@@ -68,13 +82,44 @@ npm exec -- wrangler d1 execute DB --local --config "$cfg" --command \
 
 For a decision, select the exact row by its UUID, then `UPDATE early_access_requests SET status = 'reviewed' WHERE id = '<request UUID>' AND status = 'pending';`. Read back the row. Use `approved` or `rejected` after human review. For production, use the authorized D1 Console or the separately approved production configuration and `--remote`. Review the pending queue even if notifications are disabled and investigate older unsent rows rather than assuming an empty mailbox means no requests.
 
-Only the email, selected audience, optional organization, workflow state, time, optional consent evidence and delivery bookkeeping are stored. No IP, user agent, Turnstile token, Access cookie, JWT or OTP is persisted in D1. Marketing consent starts unchecked and intake succeeds without it. A marked checkbox records the displayed notice version and time only. Newsletter enrollment needs a separate approved confirmation process. For verified deletion requests, remove the row by UUID, check associated operator exports and notifications, and let provider backups expire under the approved retention policy. For marketing withdrawal while intake remains valid, clear consent, consent time and version for the verified record. Draft retention for review: delete rejected requests after 30 days, delete stale pending/reviewed requests after 90 days, and keep an approved request only through the access handoff with monthly cleanup. Align exported copies and backup retention with the same approved policy. These are proposed limits, subject to privacy review.
+Only the email, selected audience, optional organization, workflow state, time, optional consent evidence and delivery bookkeeping are stored. The intake database stores no IP, user agent, Turnstile token, Access cookie, JWT or OTP. Marketing consent starts unchecked and intake succeeds without it. A marked checkbox records the displayed notice version and time. Newsletter enrollment needs a separately approved confirmation process. For verified deletion requests, remove the row by UUID, check associated copies, and let restricted backups expire under the approved policy. For verified marketing withdrawal while intake remains valid, set `marketing_consent = 0`, `marketing_consented_at = NULL` and `marketing_consent_version = NULL` together for the exact UUID.
 
-Both forms link to the current website privacy notices. Before enabling intake publicly, the Privacy Owner must approve updated EN/DE notices covering the registration purpose, controller and lawful basis, Turnstile, D1, notification processor, retention, rights and separate marketing consent. The existing notice describes a website without registration, and this work makes no GDPR compliance claim.
+Before enabling intake publicly, have the Privacy Owner approve the EN/DE notices, lawful bases, processor and international-transfer terms, and retention. The proposed routine is to review deletion deadlines daily, delete rejected rows by 30 days from submission (or on a later rejection), delete pending or reviewed rows by 90 days from submission, and delete approved rows at handoff or by 90 days from submission, whichever comes first. The operator reads back every deletion. Confirm who covers the queue and deletion schedule, how legal holds are handled, and how backup expiry and any approved copies are handled. D1 has no automated retention job in this MVP.
 
-## Deployment and rollback proposal
+## Production setup after separate approval
 
-1. Obtain explicit approval for intake provisioning, the privacy notice and consent copy, and the product's manual review owner. Confirm the new API hostname and the exact website origin. Approve the notification provider and recipient separately, or start with scheduled delivery disabled and review D1 directly.
-2. Under that separate approval create the dedicated database, Turnstile widget and independent Worker. Pin the resolved production config, API hostname and rate-limit namespace. Apply the migration, set secrets through the operator's secret mechanism, and attach only the approved intake API hostname. Keep workers.dev and preview URLs disabled. Use `wrangler.early-access.production.example.jsonc` as the template.
-3. Before adding the public build settings, verify CORS, the real widget hostname/action, basic abuse handling, duplicate behavior, D1 row and notification queue using approved test identities. Confirm that neither portal nor staging deployments or Access policies changed. Enable the two public build values on the approved website release. Keep notifications disabled until provider and recipient approval.
-4. For rollback, restore the previous static website artifact or rebuild without both public intake values. If the API must stop accepting cached pages immediately, remove its serving route or roll back to an approved intake maintenance/deny version in a separately authorized operation. Preserve D1 and unsent rows for reconciliation. Leave the protected portal, staging and their Access policies in place. Disable the notification trigger if delivery needs to stop.
+1. Confirm the target Cloudflare account and zone, that `early-access-api.kubernautic.com` is free of conflicting DNS, Worker routes and Custom Domains, and that the rate-limit namespace is dedicated. Confirm the database jurisdiction and name the intake operator. Use permissions scoped to the target account and zone for Workers, D1, Turnstile and managed domain attachment. Use the pinned Wrangler from `npm ci`.
+2. In the Cloudflare dashboard, open **Turnstile → Add widget**. Name it `Kubernautic Early Access Production`, choose **Rest of World**, **Managed**, and hostname `kubernautic.com`. Leave pre-clearance off. The Worker independently checks Siteverify for the exact `kubernautic.com` hostname and `early_access` action. Store the secret in the operator’s secret manager and keep the public sitekey available for the website build. [Widget setup](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) · [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+3. Copy the example to the ignored `wrangler.early-access.production.jsonc`. Replace the account ID, then create the dedicated database and add its returned UUID to this local config. Confirm that the example hostname and namespace ID still match the approved values. If Privacy requires an EU D1 jurisdiction, add `--jurisdiction eu` to the creation command. Apply and verify the single migration. Keep `NOTIFY_PROVIDER=disabled`, omit cron triggers and leave all email provider bindings and credentials unset.
+
+   ```bash
+   cp -i wrangler.early-access.production.example.jsonc wrangler.early-access.production.jsonc
+   prod_config=wrangler.early-access.production.jsonc
+   # Fill account_id, then create D1 and fill database_id from the result.
+   npm exec -- wrangler d1 create kubernautic-early-access --config "$prod_config"
+   npm exec -- wrangler d1 migrations apply DB --remote --config "$prod_config"
+   npm exec -- wrangler d1 migrations list DB --remote --config "$prod_config"
+   ```
+
+4. With separate deployment approval, use a protected temporary JSON file **outside the checkout**, readable only by the operator, containing the single key `TURNSTILE_SECRET_KEY` supplied by the approved secret manager. Set `early_access_secret_file` to that file’s path. Keep the secret out of shell arguments, command history, evidence and Git. The deploy attaches only the intake Custom Domain and sets the secret on the initial version. Remove the temporary secret file after use. Verify Worker identity, bindings, TLS, Custom Domain, disabled workers.dev and preview URLs, and no cron triggers. Record the deployment ID. [Wrangler deploy options](https://developers.cloudflare.com/workers/wrangler/commands/workers/) · [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+
+   ```bash
+   npm exec -- wrangler deploy --config "$prod_config" --no-autoconfig \
+     --secrets-file "${early_access_secret_file:?Set the protected secret file path}"
+   npm exec -- wrangler secret list --config "$prod_config"
+   npm exec -- wrangler deployments status --config "$prod_config"
+   intake_url=https://early-access-api.kubernautic.com/v1/early-access
+   curl -isS -X OPTIONS "$intake_url" -H 'Origin: https://kubernautic.com' \
+     -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: Content-Type'
+   curl -isS -X OPTIONS "$intake_url" -H 'Origin: https://example.test' \
+     -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: Content-Type'
+   ```
+
+   Expect `204` with the exact canonical origin in `Access-Control-Allow-Origin`, then `403` with no allow-origin header for the foreign origin. Verify `Cache-Control: no-store` on intake responses and no `2xx` for a POST with an invalid Turnstile token. Use synthetic data for smoke tests.
+
+5. After separate approval for the website release, set GitHub Actions **repository variables** `PUBLIC_EARLY_ACCESS_API_URL` and `PUBLIC_TURNSTILE_SITE_KEY` from the approved configuration. Release the reviewed website through its existing Pages workflow. Immediately use the real form on `https://kubernautic.com` with an operator-controlled test address, leaving marketing unchecked. Verify the localized forms and privacy links, a valid challenge, matching `202` receipts on first submission and duplicate, a single pending D1 row with no consent metadata, and zero notification attempts. Verify no change to the portal, staging or Access policies. Roll back on failure. [GitHub Actions variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)
+
+### Rollback
+
+1. If intake must stop immediately, remove only `early-access-api.kubernautic.com` from the intake Worker’s **Settings → Domains & Routes**. This also stops submissions from cached website pages. Verify the hostname no longer reaches the intake Worker and that alternate URLs remain disabled. Keep the Custom Domain detached in subsequent deployments until a new launch is approved.
+2. Clear both Actions repository variables and redeploy the reviewed website with intake off, or restore the previously recorded Pages artifact. Verify both localized routes have no form and the homepage has no Early Access CTA. Preserve D1 for reconciliation and normal retention. Keep email delivery disabled and leave the portal, staging and their Access policies untouched.

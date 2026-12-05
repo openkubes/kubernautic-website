@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base title="Privacy Notice | Kubernautic" description="How personal data may be processed when visiting the Kubernautic website.">
 <section class="shell page-hero legal-hero"><span class="eyebrow">PRIVACY</span><h1>Privacy notice<span class="gradient-text">.</span></h1><p>Information about personal data processing on kubernautic.com.</p></section>
 <section class="shell section legal-section"><article class="contact-card legal-copy">
-<p class="legal-date">Last updated: 16 November 2026</p>
+<p class="legal-date">Last updated: 5 December 2026</p>
 <h2>1. Controller</h2>
 <p>Kubernauts GmbH<br />Im Mediapark 4C, 50670 Cologne, Germany<br />Email: <a href="mailto:contact@kubernauts.de">contact@kubernauts.de</a><br />Telephone: +49 221 379 90 680</p>
 <h2>2. Website access and hosting</h2>
@@ -13,11 +13,18 @@ import Base from '../layouts/Base.astro';
 <h2>3. Externally loaded fonts</h2>
 <p>The website currently loads Google Fonts CSS and font files. Your browser may establish a direct connection to Google servers to retrieve these resources, which may transmit your IP address and technical request information. We are reviewing local font hosting to avoid these external requests.</p>
 <h2>4. Cookies, analytics and advertising</h2>
-<p>The current static product website is not designed to collect registrations, process payments, or operate its own analytics or advertising trackers. External services may process technically necessary data. Whether cookies or comparable storage technologies are used depends on the actual deployed implementation and services. If non-essential tracking technologies are introduced, any required consent mechanism will be implemented before activation.</p>
+<p>We use Cloudflare Turnstile on the Early Access forms, when available, to prevent automated submissions and abuse. Turnstile evaluates technical signals such as IP address and browser and connection characteristics. Our server verifies the resulting challenge token with Cloudflare. We do not send your form answers to Turnstile or keep the challenge token or your IP address in the registration database. We rely on our legitimate interest in securing the form under Article 6(1)(f) GDPR. See the <a href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">Cloudflare Turnstile Privacy Addendum</a>.</p>
+<p>The website does not process payments or operate its own analytics or advertising trackers. External services may process technically necessary data. If we introduce non-essential tracking, we will implement any required consent mechanism before activation.</p>
 <h2>5. Console preview, demo and external services</h2>
-<p>This notice covers the public product website. Separately operated Console, demo, registration, or future trial services may involve different data flows and require additional privacy information. When you deliberately follow links to third-party websites such as OpenKubes or GitHub, their privacy notices also apply.</p>
+<p>This notice covers the public product website and its Early Access request forms. Separately operated Console, demo or future trial services may involve different data flows and provide additional privacy information. When you deliberately follow links to third-party websites such as OpenKubes or GitHub, their privacy notices also apply.</p>
+<h3>Early Access requests</h3>
+<p>We use your email address, selected audience and optional company or organisation to review your request and contact you about Early Access. Cloudflare Workers receives the form and Cloudflare D1 stores the request, its timestamp and review status on our behalf. Only authorised operators on our team can review the queue. They decide manually whether to offer access. Submitting the form does not create an account or grant access. We rely on our legitimate interest in organising and responding to Early Access requests under Article 6(1)(f) GDPR.</p>
+<p>We normally delete declined requests within 30 days of submission, or as part of closing the request if we decline it later. We delete unresolved requests within 90 days of submission. We keep approved requests only until access is handed over, and for no more than 90 days from submission. These periods also apply to any consent record attached to the request. A legal obligation may require longer retention. Deleted records may remain temporarily in restricted backups until those backups expire.</p>
+<h3>Optional marketing consent</h3>
+<p>You can separately opt in to Kubernautic product and community updates. The checkbox starts unchecked. Your choice has no effect on access review. If you opt in, we keep the time and version of the consent wording with the request under Article 6(1)(a) GDPR. We do not automatically add you to a mailing list or send marketing based on this checkbox alone. Marketing would require a separate confirmation process. You can withdraw consent at any time using the contact under section 7.</p>
 <h2>6. Email inquiries</h2>
 <p>When you contact us by email, we process the information you provide to respond to your inquiry. Depending on the request, the legal basis is Article 6(1)(b) or (f) GDPR. Information is retained only as long as required for the inquiry or applicable legal obligations.</p>
+<p>Our team may reply to your Early Access request directly. Automated intake email notifications are disabled at launch. If we add them later, we will update this notice before enabling delivery.</p>
 <h2>7. Your rights</h2>
 <p>Subject to applicable legal requirements, you may request access, correction, erasure, restriction, portability, and object to processing. Consent, where given, can be withdrawn for the future. You may also complain to a competent data protection authority. Please direct privacy questions to <a href="mailto:contact@kubernauts.de">contact@kubernauts.de</a>.</p>
 <h2>8. Updates</h2>
